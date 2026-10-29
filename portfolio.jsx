@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "./portfolio.css";
 
-const CV_URL = `${import.meta.env.BASE_URL}curriculo-marcelo-luan.pdf?v=2026-10-15`;
+const CV_URL = `${import.meta.env.BASE_URL}curriculo-marcelo-luan.pdf?v=2026-10-29`;
 const CONTACT_EMAIL = "marcelo.luan.dev@gmail.com";
 const WHATSAPP_URL = "https://wa.me/5541984821419";
 
@@ -108,8 +108,8 @@ const EXPERIENCE = [
     role: "Desenvolvedor Full-stack Júnior",
     org: "Faso",
     period: "fev. 2025 — atual",
-    desc: "Desenvolvimento e modernização de sistemas com Angular e C#/.NET. Consolidei cerca de 7 a 8 fluxos de alertas, centralizei a preparação e o envio de notificações e otimizei consultas em MongoDB. Participo da concepção técnica e da implementação de funcionalidades.",
-    stack: ["Angular", ".NET", "C#", "MongoDB", "SQL Server", "Azure DevOps"]
+    desc: "Integrei alertas ao dashboard em tempo real com SignalR e desenvolvi a criação de comunicados e o recebimento no aplicativo, usando o robô de envio existente. Estou desenvolvendo interações proativas com a IA do sistema para oferecer resumos e avisos durante a navegação. Também consolidei cerca de 7 a 8 fluxos de alertas e otimizei consultas em MongoDB.",
+    stack: ["Angular", ".NET", "C#", "SignalR", "MongoDB", "SQL Server"]
   },
   {
     role: "Tecnólogo em Análise e Desenvolvimento de Sistemas",
@@ -129,7 +129,7 @@ const EXPERIENCE = [
 
 const SKILLS = [
   { group: "Frontend", items: ["Angular 14+", "React", "TypeScript", "Tailwind CSS", "Bootstrap"] },
-  { group: "Backend", items: ["C#", ".NET", "Node.js", "Fastify", "Express", "BullMQ"] },
+  { group: "Backend", items: ["C#", ".NET", "SignalR", "Node.js", "Fastify", "Express", "BullMQ"] },
   { group: "Dados", items: ["SQL Server", "PostgreSQL", "MongoDB", "Prisma", "Redis"] },
   { group: "Qualidade e entrega", items: ["Vitest", "Testes de integração", "GitHub Actions", "Docker", "Azure DevOps", "Git / GitFlow"] },
   { group: "Práticas", items: ["Clean Code", "SOLID", "Scrum", "Kanban"] }
