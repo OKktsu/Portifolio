@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "./portfolio.css";
 
-const CV_URL = `${import.meta.env.BASE_URL}curriculo-marcelo-luan.pdf?v=2026-10-29`;
+const CV_URL = `${import.meta.env.BASE_URL}curriculo-marcelo-luan.pdf?v=2026-10-29-csharp`;
 const CONTACT_EMAIL = "marcelo.luan.dev@gmail.com";
 const WHATSAPP_URL = "https://wa.me/5541984821419";
 
