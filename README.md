@@ -14,3 +14,9 @@ Para validar a versão de produção, execute `pnpm run build` e `pnpm run previ
 
 O Maestro funciona com mouse, toque e teclado. A câmera é opcional, sem áudio,
 e os quadros são processados no navegador, sem upload ou gravação.
+
+## Protótipo
+
+`prototipo/` guarda um estudo de redesenho e não entra na versão de produção.
+Com `pnpm run dev`, abra `/prototipo/index.html`. Os contornos das letras em
+`prototipo/glifos.js` vêm da fonte Anybody (OFL), gerados por `scripts/build_glyphs.py`.

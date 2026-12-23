@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marcelo Luan, protótipo</title>
+<meta name="claude:search" content="Protótipo do portfólio de Marcelo Luan, desenvolvedor full stack em Curitiba. A luz de uma janela ilumina o nome em letras gigantes que esticam com o mouse; a rolagem atravessa a letra O, abre os projetos em persianas e termina no contato. Violeta, preto e papel, com tipografia variável.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0910">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="./estilo.css">
+</head>
+<body>
+<a class="skip" href="#projetos">Pular para os projetos</a>
+<header class="bar"><a href="#top" aria-label="Marcelo Luan, início">ML</a><nav aria-label="Navegação"><a href="#projetos">Projetos</a><a href="#maestro">Maestro</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></nav></header>
+
+<main id="top">
+<section class="track hero" aria-labelledby="nome">
+  <div class="stage">
+    <canvas class="luz" aria-hidden="true"></canvas>
+    <h1 id="nome" class="vh">Marcelo Luan</h1>
+    <div class="foot">
+      <p>Desenvolvedor full-stack em Curitiba.<br>Modernizo sistemas com Angular e .NET.</p>
+      <div class="acts"><a class="btn" href="#projetos">Ver projetos</a><a class="btn line" href="#contato">Conversar</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="projetos" class="violet" aria-labelledby="proj-t">
+  <h2 id="proj-t" class="big pad"><span class="vh">Projetos selecionados</span><span class="k" data-k="PROJETOS" data-vh=".3"></span><span class="k" data-k="SELECIONADOS" data-vh=".2"></span></h2>
+  <div class="track deck">
+    <div class="stage">
+      <article class="violet">
+        <div class="top"><span>Comunicação em tempo real</span><span>Demo e código</span></div>
+        <h3><span class="vh">Mensagens</span><span class="k" data-k="MENSAGENS" data-vh=".22" data-pin></span></h3>
+        <div class="body">
+          <figure><img src="../public/projetos/mensagens.webp" width="1140" height="627" alt="Tela do Mensagens com lista de conversas à esquerda e um chat aberto"></figure>
+          <div class="txt"><p>Mensagens diretas, grupos e chamadas. Separei a API em rotas, controllers e serviços, com eventos via Socket.IO e chamadas via WebRTC.</p><p class="tech">React, Node.js, PostgreSQL, WebRTC</p><div class="acts"><a class="btn" href="https://frontend-beta-kohl-59.vercel.app/">Abrir projeto</a><a class="btn line" href="https://github.com/OKktsu/Mensagens">Ver código</a></div></div>
+        </div>
+      </article>
+      <article class="paper">
+        <div class="top"><span>Arquitetura e testes</span><span>Repositório</span></div>
+        <h3><span class="vh">AgendaPro</span><span class="k" data-k="AGENDAPRO" data-vh=".22" data-pin></span></h3>
+        <div class="body">
+          <figure class="agenda" role="img" aria-label="Ilustração: agendas de três empresas isoladas; uma segunda reserva às 10h na Empresa B é recusada e o lembrete da reserva válida segue para a fila">
+            <div class="grade" aria-hidden="true">
+              <i></i><b>Empresa A</b><b>Empresa B</b><b>Empresa C</b>
+              <i>9h</i><i>10h</i><i>11h</i><i>12h</i>
+              <s style="grid-area:2/2/4/3">Reservado</s><s style="grid-area:3/3/5/4">Reservado</s><s style="grid-area:4/4/5/5">Reservado</s><s style="grid-area:5/2/6/3">Reservado</s><s style="grid-area:2/4/3/5">Reservado</s>
+              <em style="grid-area:3/3/4/4">10h ocupado</em>
+            </div>
+            <div class="fluxo" aria-hidden="true"><span>Reserva na API</span><span>Transação no PostgreSQL</span><span>Lembrete na fila</span></div>
+          </figure>
+          <div class="txt"><p>Plataforma de reservas que isola os dados por empresa, evita horários sobrepostos e processa lembretes em fila. Os testes de integração usam PostgreSQL e Redis reais.</p><p class="tech">React, Fastify, PostgreSQL, Redis</p><div class="acts"><a class="btn" href="https://github.com/OKktsu/AgendaPro">Ver repositório</a></div></div>
+        </div>
+      </article>
+      <article class="night">
+        <div class="top"><span>Produto full stack</span><span>Demo</span></div>
+        <h3><span class="vh">MenuBuilder</span><span class="k" data-k="MENUBUILDER" data-vh=".22" data-pin></span></h3>
+        <div class="body">
+          <figure><img src="../public/projetos/menu.webp" width="1600" height="782" alt="Tela de entrada do MenuBuilder ao lado de um cardápio com QR Code"></figure>
+          <div class="txt"><p>Cardápios digitais via QR Code, com painel para restaurantes atualizarem o menu sem depender de uma nova publicação.</p><p class="tech">Angular, TypeScript, C#, .NET</p><div class="acts"><a class="btn" href="https://menu-builder-front.vercel.app/login">Abrir projeto</a></div></div>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="night pad wall">
+    <a href="https://infraprojeto.netlify.app/login"><span class="vh">Projeto Infra.</span><span class="k" data-k="PROJETO INFRA" data-vh=".2"></span><span class="meta"><span>Aplicação web</span><span>Abrir demo</span></span><img src="../public/projetos/infra.webp" width="1600" height="794" loading="lazy" alt=""></a>
+    <a href="https://okktsu.github.io/Sidebar/"><span class="vh">Sidebar.</span><span class="k" data-k="SIDEBAR" data-vh=".2"></span><span class="meta"><span>Interface web</span><span>Abrir demo</span></span><img src="../public/img/sidebar.webp" width="1600" height="758" loading="lazy" alt=""></a>
+    <a href="https://okktsu.github.io/Projeto_NetflixLogin/"><span class="vh">Netflix Login Clone.</span><span class="k" data-k="NETFLIX LOGIN" data-vh=".2"></span><span class="meta"><span>Clone, estudo de interface</span><span>Abrir demo</span></span><img src="../public/img/projeto-netflix.webp" width="1600" height="782" loading="lazy" alt=""></a>
+  </div>
+</section>
+
+<section id="maestro" class="track lab night" aria-labelledby="mae-t">
+  <div class="stage">
+    <h2 id="mae-t" class="vh">Maestro, laboratório interativo</h2>
+    <canvas id="palco" tabindex="0" role="img" aria-label="Palco de letras. Use o mouse, o toque ou as setas do teclado para reger."></canvas>
+    <div class="ctl">
+      <p>Rege as letras: move o mouse, toca na tela ou usa as setas.</p>
+      <div class="acts" role="group" aria-label="Efeitos"><button class="btn line" data-mode="rastro" aria-pressed="true">Rastro</button><button class="btn line" data-mode="ondas" aria-pressed="false">Ondas</button><button class="btn line" data-mode="pulso" aria-pressed="false">Pulso</button><button class="btn line" id="pausa" aria-pressed="false">Pausar</button></div>
+    </div>
+    <div class="curtain paper" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="sobre" class="paper pad" aria-labelledby="sobre-t">
+  <h2 id="sobre-t" class="big"><span class="vh">Do banco ao botão</span><span class="k" data-k="DO BANCO" data-vh=".3"></span><span class="k til" data-k="AO BOTÃO" data-vh=".3"></span></h2>
+  <div class="lead"><p>Da mecatrônica ao desenvolvimento full stack. Hoje, em Curitiba, trabalho em produtos que envolvem interface, APIs e dados.</p>
+    <div class="acts"><a class="btn" href="../public/curriculo-marcelo-luan.pdf">Abrir currículo</a><a class="btn line" href="https://github.com/OKktsu">GitHub</a><a class="btn line" href="https://www.linkedin.com/in/marcelo-luan/">LinkedIn</a></div></div>
+
+  <ol class="steps">
+    <li><p class="when">Fev. 2025 até hoje</p><div><h3>Faso</h3><p class="role">Desenvolvedor Full Stack Júnior</p><p>Trabalho com Angular e .NET na evolução do X9Tech. Além de simplificar os fluxos de alertas e melhorar consultas, contribuí para o piloto do painel ao vivo e desenvolvi um pipeline de visão computacional em Python.</p></div>
+      <figure class="prova"><figcaption>Processar um vídeo de 59 s, em um teste do pipeline com GPU. A largura de cada número é o tempo que levou.</figcaption>
+        <div><span class="vh">Antes, 41 segundos.</span><span class="k" data-k="41 s" data-vh=".26" data-fix></span></div>
+        <div class="d18"><span class="vh">Depois, 18 segundos.</span><span class="k" data-k="18 s" data-vh=".26" data-fix></span></div></figure></li>
+    <li><p class="when">2024–2026</p><div><h3>PUCPR</h3><p class="role">Análise e Desenvolvimento de Sistemas</p><p>Formação em andamento. Fora do trabalho, projetos como Mensagens e AgendaPro me deram espaço pra juntar interface, API e banco de dados em aplicações completas.</p></div></li>
+    <li><p class="when">Concluído</p><div><h3>SENAI</h3><p class="role">Técnico em Mecatrônica</p><p>Minha base técnica antes do desenvolvimento de software, com uma formação voltada a sistemas e automação.</p></div></li>
+  </ol>
+
+  <div id="tecnologias" class="tec"><h3>Tecnologias</h3><p>Angular, TypeScript, .NET e C# no centro do meu trabalho. O resto acompanha, da interface à entrega.</p>
+  <dl></dl></div>
+</section>
+
+<section id="contato" aria-labelledby="cont-t">
+  <div class="track fim paper"><div class="stage">
+    <canvas class="luz" aria-hidden="true"></canvas>
+    <h2 id="cont-t" class="vh">Vamos construir</h2>
+    <div class="foot"><p>Vamos conversar sobre software bem construído, modernização de sistemas, .NET ou Angular.</p>
+      <div class="acts"><a class="btn" href="https://wa.me/5541984821419">Conversar pelo WhatsApp</a></div></div>
+  </div></div>
+  <div class="night pad canais"><ul>
+    <li><span>WhatsApp</span><a href="https://wa.me/5541984821419">+55 (41) 98482-1419</a><button class="btn line" aria-label="Copiar WhatsApp">Copiar</button></li>
+    <li><span>E-mail</span><a href="mailto:marcelo.luan.dev@gmail.com">marcelo.luan.dev@gmail.com</a><button class="btn line" aria-label="Copiar e-mail">Copiar</button></li>
+    <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/marcelo-luan/">linkedin.com/in/marcelo-luan</a><button class="btn line" aria-label="Copiar LinkedIn">Copiar</button></li>
+    <li><span>GitHub</span><a href="https://github.com/OKktsu">github.com/OKktsu</a><button class="btn line" aria-label="Copiar GitHub">Copiar</button></li>
+  </ul><p class="vh" role="status" id="aviso"></p>
+  <footer><span>Marcelo Luan, Curitiba, PR</span><a href="#top">Voltar ao início</a></footer></div>
+</section>
+</main>
+<script src="./glifos.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
