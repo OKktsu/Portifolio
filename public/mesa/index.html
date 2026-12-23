@@ -5,14 +5,14 @@
 <meta name="description" content="Mesa virtual para jogar Ordem Paranormal online com amigos.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23131417'/%3E%3Cpath d='M16 4l7 20L5 12h22L9 24z' fill='none' stroke='%23d3202a' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <link rel="stylesheet" href="mesa.css">
 </head><body>
 <div id="stage">
  <canvas id="gl" aria-hidden="true"></canvas>
  <canvas id="ov" tabindex="0" role="application" aria-label="Mapa. Setas movem o token selecionado, R gira, Delete remove."></canvas>
  <div id="order" role="group" aria-label="Ordem dos turnos"></div>
- <nav id="tabs" aria-label="Abas"><button data-tab="">Mapa</button><button data-tab="dados">Dados</button><button data-tab="ficha">Ficha</button><button data-tab="bestas">Bestiário</button><button data-tab="notas">Notas</button><button data-tab="regras">Regras</button></nav>
+ <nav id="tabs" aria-label="Abas"><button data-tab=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Mapa</span></button><button data-tab="ficha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9.500 15.500c0-3 5-3 5 0M12 11.500a2 2 0 110-.1M9 18h6"/></svg><span>Ficha</span></button><button data-tab="dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.700 5v10L12 22l-8.700-5V7zM12 2v5.500M3.300 7l3.700 8M20.700 7L17 15M12 7.500L7 15h10zM7 15l5 7 5-7"/></svg><span>Dados</span></button><button data-tab="bestas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4c1 5 3 6 8 6s7-1 8-6c2 8-1 16-8 17C5 20 2 12 4 4zM8.500 13l2 1.500M15.500 13l-2 1.500M9.500 17.500l1.200-1 1.300 1 1.300-1 1.200 1"/></svg><span>Bestiário</span></button><button data-tab="notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v4h4M8.500 11.500h7M8.500 15h7"/></svg><span>Notas</span></button><button data-tab="regras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.500 6-1 8 1 2-2 5-2.500 8-1v14c-3-1.500-6-1-8 1-2-2-5-2.500-8-1zM12 6v14"/></svg><span>Regras</span></button></nav>
  <div id="tools" role="toolbar" aria-label="Ferramentas" aria-orientation="vertical"></div>
  <div id="opts" hidden></div>
  <div id="acao"></div>
@@ -20,9 +20,10 @@
  <aside id="pane" hidden></aside>
  <div id="entra" role="dialog" aria-label="Entrar na mesa" hidden></div>
  <div id="ini" hidden></div>
+ <div id="vez" hidden></div>
  <div id="res" role="status" hidden></div>
  <canvas id="dc" aria-hidden="true"></canvas>
  <input type="file" id="file" accept="image/*" hidden><input type="file" id="copia" accept=".json,application/json" hidden>
 </div>
-<script src="peerjs.min.js"></script><script src="sala.js"></script><script src="mapa.js"></script><script src="pecas.js"></script><script src="dados.js"></script><script src="regras.js"></script><script src="motor.js"></script><script src="rede.js"></script><script src="abas.js"></script>
+<script src="peerjs.min.js"></script><script src="sala.js"></script><script src="mapa.js"></script><script src="pecas.js"></script><script src="rostos.js"></script><script src="dados.js"></script><script src="regras.js"></script><script src="motor.js"></script><script src="rede.js"></script><script src="abas.js"></script>
 </body></html>
