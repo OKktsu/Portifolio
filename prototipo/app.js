@@ -46,16 +46,16 @@ const bell = (n, u, s = .17) => Array.from({ length: n }, (_, i) => Math.exp(-((
 const lines = $$('.k').map(el => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS(svg.namespaceURI, 'path');
   svg.setAttribute('aria-hidden', 'true'); svg.append(path); el.append(svg);
-  const L = { el, svg, path, str: el.dataset.k, vh: +el.dataset.vh, fix: 'fix' in el.dataset, pin: 'pin' in el.dataset, u: .5, tu: .5, a: 0, ta: 0, W: 0, H: 0, dirty: true, shown: false };
+  const L = { el, svg, path, str: el.dataset.k, vh: +el.dataset.vh, pin: 'pin' in el.dataset, u: .5, tu: .5, a: 0, ta: 0, W: 0, H: 0, dirty: true, shown: false };
   return L;
 });
 function sizeLine(L) {
   const W = L.el.clientWidth; if (!W) return;
-  const cap = L.fix ? $('.prova').clientWidth / minWidth('41 s') / 2.4 : W / minWidth(L.str) / 1.25;
-  L.W = W; L.H = Math.min(L.vh * innerHeight, cap, W * .42 * (L.fix ? 9 : 1)); L.svg.setAttribute('height', L.H.toFixed(1)); L.dirty = true;
+  const cap = W / minWidth(L.str) / 1.25;
+  L.W = W; L.H = Math.min(L.vh * innerHeight, cap, W * .42); L.svg.setAttribute('height', L.H.toFixed(1)); L.dirty = true;
 }
 function drawLine(L) {
-  const n = [...L.str].length, amp = L.fix ? 0 : L.a;
+  const n = [...L.str].length, amp = L.a;
   let d = '';
   for (const l of setLine(L.str, L.W, L.H, bell(n, L.u), amp)) trace(l, 0, L.H, (o, ...v) => { d += o + v.map(k => k.toFixed(1)).join(' '); });
   L.path.setAttribute('d', d); L.dirty = false;
@@ -66,7 +66,6 @@ lines.forEach(L => seen.observe(L.el));
 function arrive(L, a) { L.tu = a; L.ta = .8 * (1 - step(.35, 1, a)); }
 function aim() {
   for (const L of lines) {
-    if (L.fix) continue;
     if (calm.matches) { L.tu = L.u = .5; L.ta = L.a = 0; continue; }
     if (L.pin && !flat) continue;
     const r = L.el.getBoundingClientRect(); arrive(L, clamp((innerHeight - r.top - r.height / 2) / (innerHeight * .4)));
@@ -83,49 +82,37 @@ function blind(el, p, n = 9) {
   el.style.visibility = 'visible'; el.style.clipPath = `polygon(${pts.join(',')})`;
 }
 
-/* ---------- Luz da janela (WebGL) ---------- */
+/* ---------- Sol atrás das letras (WebGL) ----------
+   A luz nasce no miolo do O, o mesmo ponto que a rolagem atravessa. As letras são recortes na frente dela:
+   cada pixel anda até a fonte e conta quanto do caminho está livre, o que gera os raios e as sombras longas. */
 const FRAG = `precision highp float;
-uniform vec2 R,C,A,W;uniform float T,On,S,Op,Ft,Rot;uniform sampler2D X;
+uniform vec2 R,C;uniform float Rd,T,On,Op,Ft;uniform sampler2D X;
 const vec3 V=vec3(.6235,.549,1.),N=vec3(.043,.035,.063),I=vec3(.07,.047,.122),B=vec3(.957,.937,1.);
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-mat2 r(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-float leaf(vec2 p,vec2 b,float a,float L,float w,float s){p=r(a)*(p-b);p.x-=L;float k=p.x/L;return smoothstep(s,-s,abs(p.y)-w*(1.-k*k)*(1.+.25*k))*step(abs(k),1.);}
-float sprig(vec2 q,vec2 a,vec2 b,float sz,float s,float ph,float o){float m=0.;vec2 d=b-a;float g=atan(d.y,d.x);vec2 nn=normalize(vec2(-d.y,d.x));
- for(int i=0;i<13;i++){float t=float(i)/12.;float sw=W.x*(.4+t)*sin(T*1.3+t*3.+ph)+W.y*t;vec2 c=a+d*t+nn*(sin(t*3.1)*.09+sw*.12);float sd=mod(float(i),2.)*2.-1.;
-  m=max(m,leaf(q,c,g+sd*(.95-.35*t)+sw*1.4,sz*(1.-.35*t),sz*(.42-.1*t),s));}
- vec2 e=q-a;float t=clamp(dot(e,d)/dot(d,d),0.,1.);float sw=W.x*(.4+t)*sin(T*1.3+t*3.+ph)+W.y*t;float l=length(e-d*t-nn*(sin(t*3.1)*.09+sw*.12));m=max(m,smoothstep(.007+s,.004-s*.3,l)*step(t,.99));return m*o;}
 void main(){
- vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float U=A.x/1.5;
- vec2 q=r(Rot)*(p-C)/U/S;q.x+=q.y*.42;q+=vec2(-.75,.28);           // pivô: centro de um vidro
- float sf=mix(.05,.012,smoothstep(-1.6,1.6,q.x));
- vec2 D=abs(q)-vec2(1.5,A.y/U);float bx=max(D.x,D.y);
- float L=smoothstep(sf*1.6,-sf*1.6,bx);
- float da=.34*(1.-smoothstep(.012,.03+sf*1.5,min(abs(q.x),abs(q.y))));
- float sl=fract(q.y*7.);L*=mix(smoothstep(On*1.15,On*1.15-.14,sl),1.,smoothstep(.85,1.,On));
- float lf=max(sprig(q,vec2(1.55,-1.),vec2(-.75,.5),.27,.008,0.,.88),sprig(q,vec2(1.9,.05),vec2(.2,.95),.2,.03,2.,.62));
- lf=max(lf,sprig(q,vec2(.5,-1.2),vec2(-1.15,-.62),.15,.045,4.,.5));
- da=max(da,lf*.4)*(1.-smoothstep(.5,.85,Op));                       // sombras leves: o nome continua legível sobre elas
- L*=mix(smoothstep(Ft,Ft-90.,p.y),1.,smoothstep(.12,.4,Op));
+ vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=C-p;float ds=length(v),D=length(R),k=1.-smoothstep(.1,.5,Op);
+ float L=smoothstep(1.5,-1.5,ds-Rd)*mix(smoothstep(1.,-1.,p.y-Ft),1.,smoothstep(.04,.2,Op));
  L=mix(L,1.,smoothstep(.55,.8,Op));
- vec2 uv=vec2(p.x,p.y)/R;float tx=texture2D(X,uv).a;
- vec2 so=vec2(.02,-.034)*A.x/R*.8;float sh=0.;for(int i=0;i<5;i++)sh+=texture2D(X,uv+so*(.55+.16*float(i))).a*.2;
- float k=1.-smoothstep(.1,.5,Op);
- float lit=L*(1.-da)*(1.-.32*sh*k);
- vec3 c=mix(N+V*.17*exp(-max(bx,0.)*2.6)*k*On,V*mix(1.,.93+.1*smoothstep(-1.,1.,q.x-q.y),k),lit);
- vec3 tc=mix(B,I,smoothstep(.38,.56,L));
- c=mix(c,tc,tx);c+=(h(p+fract(T))-.5)*.035*k;
+ float tx=texture2D(X,p/R).a,j=h(p+fract(T)),all=0.,open=0.;
+ if(k>0.&&tx<.99)for(int i=0;i<28;i++){vec2 s=p+v*((float(i)+j)/28.);float in_=step(length(s-C),Rd);all+=in_;open+=in_*(1.-texture2D(X,s/R).a);}
+ float free=all>0.?open/all:1.,far=max(ds-Rd,0.)/D;
+ float ray=pow(free,2.2)*exp(-far*3.6)*.62*(1.+1.4*(1.-On));
+ vec3 night=N+V*(ray+.22*exp(-far*46.))*k*smoothstep(0.,.25,On);
+ vec3 sun=mix(V,mix(vec3(.86,.82,1.),V,smoothstep(0.,1.,ds/max(Rd,1.))),k)*(1.-.42*(1.-free)*k);
+ vec3 c=mix(night,sun,L);
+ c=mix(c,mix(B,I,L),tx);c+=(j-.5)*.03*k;
  gl_FragColor=vec4(c,1.);}`;
 
 class Luz {
   constructor(stage, rows, o) {
     this.stage = stage; this.cv = $('.luz', stage); this.foot = $('.foot', stage); this.rows = rows; this.o = o;
-    this.open = o.open; this.on = calm.matches ? 1 : o.on; this.u = .5; this.v = .5; this.tu = .5; this.tv = .5; this.wind = 1; this.gust = 0; this.amp = calm.matches ? 0 : .9; this.vis = true; this.dirty = true;
+    this.open = o.open; this.on = calm.matches ? 1 : o.on; this.u = .5; this.v = .5; this.pull = 0; this.tu = .5; this.tv = .5; this.amp = calm.matches ? 0 : .9; this.vis = true; this.dirty = true;
     this.tex = document.createElement('canvas'); this.g = this.tex.getContext('2d');
     const gl = this.gl = this.cv.getContext('webgl', { antialias: false, alpha: false });
     if (gl) this.init(gl); else { this.tex.className = 'luz'; this.cv.replaceWith(this.tex); }
     this.cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
     this.cv.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(gl); this.dirty = true; });
-    stage.addEventListener('pointermove', e => { if (calm.matches) return; const x = e.clientX / innerWidth, y = e.clientY / innerHeight; if (e.pointerType === 'mouse') { this.gust += (x - this.tu) * .9; this.tu = x; this.tv = y; this.near = true; } this.wind = Math.min(1, this.wind + .05); });
+    stage.addEventListener('pointermove', e => { if (calm.matches) return; const x = e.clientX / innerWidth, y = e.clientY / innerHeight; if (e.pointerType === 'mouse') { this.tu = x; this.tv = y; this.near = true; } });
     stage.addEventListener('pointerleave', () => { this.near = false; });
     new IntersectionObserver(e => { this.vis = e[0].isIntersecting; }).observe(stage);
     this.size();
@@ -138,10 +125,10 @@ class Luz {
     const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    this.un = {}; for (const k of ['R', 'C', 'A', 'W', 'T', 'On', 'S', 'Op', 'Ft', 'Rot']) this.un[k] = gl.getUniformLocation(pr, k);
+    this.un = {}; for (const k of ['R', 'C', 'Rd', 'T', 'On', 'Op', 'Ft']) this.un[k] = gl.getUniformLocation(pr, k);
   }
   size() {
-    this.w = this.stage.clientWidth; this.h = this.stage.clientHeight; this.d = Math.min(devicePixelRatio || 1, this.w < 760 ? 2 : 1.5);
+    this.w = this.stage.clientWidth; this.h = this.stage.clientHeight; this.d = Math.min(devicePixelRatio || 1, 1.5);
     for (const c of [this.cv, this.tex]) { c.width = Math.round(this.w * this.d); c.height = Math.round(this.h * this.d); }
     this.gl?.viewport(0, 0, this.cv.width, this.cv.height); this.dirty = true;
   }
@@ -158,6 +145,7 @@ class Luz {
     });
     const t = set[this.o.row], O = t.O, ox = pad + O.x + O.w / 2, oy = t.y - t.H / 2;
     const max = 1.15 * Math.max(w / (O.w * .34), h / (t.H * .5)), s = Math.exp(Math.log(max) * z), k = step(.05, .55, op), cx = lerp(ox, w / 2, k), cy = lerp(oy, h / 2, k);
+    this.O = [cx, cy];
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.tex.width, this.tex.height);
     if (op >= .999) return;
     g.setTransform(d * s, 0, 0, d * s, d * (cx - ox * s), d * (cy - oy * s)); g.fillStyle = this.gl ? '#000' : '#f4efff'; g.beginPath();
@@ -167,23 +155,19 @@ class Luz {
   }
   frame(t, dt) {
     if (!this.vis || this.lost) return;
-    const auto = this.near ? 0 : 1, m = 1 - Math.exp(-dt * 5);
-    const tu = auto ? this.o.rest : this.tu, tv = auto ? .5 : this.tv;
-    const busy = this.dirty || Math.abs(tu - this.u) + Math.abs(tv - this.v) > .0008 || this.wind > .012 || Math.abs(this.gust) > .002 || this.on < 1 || this.amp > .004;
+    const m = 1 - Math.exp(-dt * 4), tu = this.near ? this.tu : .5, tv = this.near ? this.tv : .5, tp = this.near ? 1 : 0;   // sem mouse, o sol volta para o O
+    const busy = this.dirty || Math.abs(tu - this.u) + Math.abs(tv - this.v) + Math.abs(tp - this.pull) > .0015 || this.on < 1 || this.amp > .004;
     if (!busy) return; this.dirty = false;
-    this.u += (tu - this.u) * m; this.v += (tv - this.v) * m; this.amp *= Math.exp(-dt * 2.6);   // o nome abre com a luz e para
-    this.wind *= Math.exp(-dt * .55); this.gust *= Math.exp(-dt * 2.2);
-    if (calm.matches) { this.u = this.o.rest; this.amp = 0; this.wind = this.gust = 0; this.on = 1; }
-    if (this.on < 1) this.on = Math.min(1, this.on + dt / 1.5);
+    this.u += (tu - this.u) * m; this.v += (tv - this.v) * m; this.pull += (tp - this.pull) * m; this.amp *= Math.exp(-dt * 2.6);   // o nome abre com a luz e para
+    if (calm.matches) { this.pull = 0; this.amp = 0; this.on = 1; }
+    if (this.on < 1) this.on = Math.min(1, this.on + dt / 1.9);
     this.text();
     const { gl, un, d, w, h, open } = this; if (!gl) return;
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.tex);
-    const tall = w / h < .9, ax = tall ? h * .52 : Math.max(w * .5, h * .72), k = step(0, .55, open);
-    const c0 = tall ? [w * .72, h * .43] : [w * .73, h * .36];
-    gl.uniform2f(un.R, w * d, h * d); gl.uniform1f(un.T, t); gl.uniform1f(un.On, 1 - (1 - this.on) ** 3); gl.uniform1f(un.S, Math.exp(k * 2.6)); gl.uniform1f(un.Op, open);
-    gl.uniform2f(un.C, d * lerp(c0[0] + (this.u - .5) * w * .13, w / 2, k), d * lerp(c0[1] + (this.v - .5) * h * .12, h / 2, k));
-    gl.uniform2f(un.A, d * ax, d * ax * (tall ? .5 : .56)); gl.uniform2f(un.W, this.wind * .22, clamp(this.gust, -.35, .35));
-    gl.uniform1f(un.Ft, d * (this.foot.offsetTop + 30)); gl.uniform1f(un.Rot, -(tall ? .5 : .42) + (this.u - .5) * .1);
+    const rest = w / h < .9 ? w * .46 : Math.min(w * .29, h * .5), cover = Math.hypot(w, h), on = 1 - (1 - this.on) ** 3;
+    const pull = .5 * this.pull * (1 - step(0, .2, open)), rd = Math.exp(lerp(Math.log(rest), Math.log(cover), step(.02, .6, open))) * on;
+    gl.uniform2f(un.R, w * d, h * d); gl.uniform2f(un.C, d * lerp(this.O[0], this.u * w, pull), d * lerp(this.O[1], this.v * h, pull));
+    gl.uniform1f(un.Rd, d * rd); gl.uniform1f(un.T, t); gl.uniform1f(un.On, on); gl.uniform1f(un.Op, open); gl.uniform1f(un.Ft, d * (this.foot.offsetTop - 8));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }
@@ -271,10 +255,8 @@ const deck = $('.deck'), arts = $$('article'), dl = arts.map(a => lines.find(l =
 const PASS = .8, READ = 1.1, START = i => 1 + (i - 1) * (PASS + READ), DECK = 1 + (arts.length - 1) * (PASS + READ);   // passagem e leitura
 const fotos = $$('.wall .foto').map(b => [$('img', b), b]);
 const prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
-let lastY = scrollY;
 function scrolled() {
-  const dy = scrollY - lastY; lastY = scrollY;
-  for (const L of [hero, fim]) if (L.vis && !calm.matches) { L.gust = clamp(L.gust + dy * .0004, -.3, .3); L.wind = Math.min(1, L.wind + Math.abs(dy) * .002); L.dirty = true; }
+  for (const L of [hero, fim]) L.dirty = true;
   if (!flat) {
     const p = prog($('.hero')); hero.open = clamp(p / .94);
     hero.foot.style.opacity = 1 - step(.03, .14, hero.open); hero.foot.inert = hero.open > .14;
@@ -324,6 +306,11 @@ $('.tec dl').innerHTML = [
   ['Qualidade e entrega', 'Do teste automatizado à entrega.', 'Vitest|Testes de integração|GitHub Actions|Docker|Azure DevOps|Git e GitFlow'],
   ['Práticas', 'Organização de código e do trabalho em equipe.', 'Clean Code|SOLID|Scrum|Kanban'],
 ].map(([a, b, c]) => `<div><dt>${a}<span>${b}</span></dt><dd>${c.split('|').map(s => `<span${core.includes(s) ? ' class="on"' : ''}>${s}</span>`).join('')}</dd></div>`).join('');
+
+/* ---------- Telas do separador ---------- */
+const prints = $('#prints');
+$('#telas').onclick = () => prints.showModal();
+prints.onclick = e => { if (e.target === prints) prints.close(); };   // clique fora das imagens
 
 /* ---------- Copiar ---------- */
 $$('.canais li button').forEach(b => b.onclick = async () => {
