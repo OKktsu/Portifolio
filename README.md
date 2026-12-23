@@ -14,3 +14,10 @@ Para validar a versão de produção, execute `pnpm run build` e `pnpm run previ
 
 O Maestro funciona com mouse, toque e teclado. A câmera é opcional, sem áudio,
 e os quadros são processados no navegador, sem upload ou gravação.
+
+## Estrutura
+
+- `index.html`: conteúdo de todas as seções.
+- `src/app.js` e `src/estilo.css`: letras, transições, Maestro e mesa de som.
+- `src/glifos.js`: contornos da fonte Anybody (OFL), gerados por `scripts/build_glyphs.py`.
+- `public/audio/`: trecho usado na mesa de som, com os créditos em `CREDITOS.txt`.
