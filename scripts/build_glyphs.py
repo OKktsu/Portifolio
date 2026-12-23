@@ -1,6 +1,6 @@
 """Extrai contornos da Anybody (Google Fonts, licença OFL) em 6 mestres: wdth 50, 100, 150 x wght 300, 900.
 
-Uso: python scripts/build_glyphs.py "Anybody[wdth,wght].ttf" prototipo/glifos.js
+Uso: python scripts/build_glyphs.py "Anybody[wdth,wght].ttf" src/glifos.js
 Requer fonttools.
 """
 import json, sys

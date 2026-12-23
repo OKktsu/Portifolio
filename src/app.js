@@ -1,3 +1,5 @@
+import './glifos.js';
+
 {
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -158,9 +160,9 @@ const fim = new Luz($('.fim .stage'), ['VAMOS', 'CONSTRUIR'], { row: 0, open: ca
 const lab = $('.lab'), palco = $('#palco'), pc = palco.getContext('2d'), M = { x: .6, y: .4, X: .6, Y: .4, mode: 'rastro', run: true, vis: false, p: 1, trail: [], rings: [], t: 0, last: 0, dirty: true };
 new IntersectionObserver(e => { M.vis = e[0].isIntersecting; M.dirty = true; }).observe(palco);
 const point = e => { const r = palco.getBoundingClientRect(); M.X = clamp((e.clientX - r.left) / r.width); M.Y = clamp((e.clientY - r.top) / r.height); M.dirty = true; };
-palco.addEventListener('pointermove', point);
-palco.addEventListener('pointerdown', e => { point(e); M.rings.push({ x: M.X, y: M.Y, t: M.t }); });
-palco.addEventListener('keydown', e => { const k = { ArrowLeft: [-.07, 0], ArrowRight: [.07, 0], ArrowUp: [0, -.09], ArrowDown: [0, .09] }[e.key]; if (!k) return; e.preventDefault(); M.X = clamp(M.X + k[0]); M.Y = clamp(M.Y + k[1]); M.dirty = true; });
+palco.addEventListener('pointermove', e => { if (!cam.on) point(e); });
+palco.addEventListener('pointerdown', e => { if (cam.on) return; point(e); M.rings.push({ x: M.X, y: M.Y, t: M.t }); });
+palco.addEventListener('keydown', e => { const k = { ArrowLeft: [-.07, 0], ArrowRight: [.07, 0], ArrowUp: [0, -.09], ArrowDown: [0, .09] }[e.key]; if (!k || cam.on) return; e.preventDefault(); M.X = clamp(M.X + k[0]); M.Y = clamp(M.Y + k[1]); M.dirty = true; });
 $$('[data-mode]').forEach(b => b.onclick = () => { M.mode = b.dataset.mode; M.dirty = true; $$('[data-mode]').forEach(k => k.setAttribute('aria-pressed', k === b)); });
 $('#pausa').onclick = e => { M.run = !M.run; e.currentTarget.setAttribute('aria-pressed', !M.run); e.currentTarget.textContent = M.run ? 'Pausar' : 'Retomar'; };
 function maestro(dt) {
@@ -190,6 +192,47 @@ function maestro(dt) {
     pc.fill(); y += full + gap;
   }
 }
+
+/* ---------- Câmera do Maestro ----------
+   Compara quadros de 80 x 45 e leva o foco até o centro do que se mexeu. Nada sai do navegador. */
+const cam = { on: null, id: 0, before: null, last: 0 }, camBtn = $('#camera'), camNota = $('#camera-nota'), espelho = $('#espelho'), convite = camNota.textContent;
+const mini = Object.assign(document.createElement('canvas'), { width: 80, height: 45 }).getContext('2d', { willReadFrequently: true });
+const noPalco = () => { const r = lab.getBoundingClientRect(); return M.p > .5 && r.top < innerHeight * .5 && r.bottom > innerHeight * (flat ? .4 : 1.4); };   // a cortina começa a fechar antes do fim da seção
+const solta = s => s?.getTracks().forEach(t => t.stop());
+function camOff(nota = convite) {
+  cam.id++; solta(cam.on); cam.on = cam.before = null; cam.wait = false;
+  espelho.pause(); espelho.srcObject = null; espelho.hidden = true;
+  camBtn.disabled = false; camBtn.textContent = 'Ativar câmera'; camBtn.setAttribute('aria-pressed', false); camNota.textContent = nota;
+}
+camBtn.onclick = async () => {
+  if (cam.on) return camOff('Câmera desligada. Mouse, toque e setas continuam funcionando.');
+  if (!navigator.mediaDevices?.getUserMedia) return camOff('Câmera indisponível aqui. Usa o mouse, o toque ou as setas.');
+  const id = ++cam.id; let s = null; cam.wait = true; camBtn.disabled = true; camNota.textContent = 'Aguardando permissão da câmera…';
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 270 }, facingMode: 'user' }, audio: false });
+    if (id !== cam.id) return solta(s);
+    if (document.hidden || !noPalco()) { solta(s); return camOff('Câmera desligada ao sair do palco.'); }
+    espelho.srcObject = s; await espelho.play();
+    if (id !== cam.id) return solta(s);
+    cam.on = s; cam.wait = false; espelho.hidden = false; camBtn.disabled = false; camBtn.textContent = 'Desligar câmera'; camBtn.setAttribute('aria-pressed', true);
+    camNota.textContent = 'Move a mão na frente da câmera. Nenhuma imagem é enviada.';
+    s.getVideoTracks().forEach(t => t.addEventListener('ended', () => { if (cam.on === s) camOff('A câmera foi desconectada. Usa o mouse, o toque ou as setas.'); }));
+  } catch (e) {
+    solta(s); if (id === cam.id) camOff(e?.name === 'NotAllowedError' ? 'Permissão não concedida. Mouse, toque e setas continuam funcionando.' : 'Não consegui abrir a câmera. Usa o mouse, o toque ou as setas.');
+  }
+};
+function olhar(now) {
+  if (!cam.on || espelho.readyState < 2 || now - cam.last < 48) return; cam.last = now;
+  mini.drawImage(espelho, 0, 0, 80, 45); const px = mini.getImageData(0, 0, 80, 45).data, lum = new Uint8Array(3600); let n = 0, sx = 0, sy = 0;
+  for (let i = 0; i < 3600; i++) {
+    lum[i] = (px[4 * i] * 3 + px[4 * i + 1] * 6 + px[4 * i + 2]) / 10;
+    if (cam.before && Math.abs(lum[i] - cam.before[i]) > 24) { n++; sx += i % 80; sy += (i / 80) | 0; }
+  }
+  cam.before = lum;
+  if (n >= 13 && n < 1900) { M.X = 1 - sx / (79 * n); M.Y = sy / (44 * n); M.dirty = true; }   // ignora ruído e mudança de luz no quadro inteiro
+}
+addEventListener('pagehide', () => { if (cam.on || cam.wait) camOff(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (cam.on || cam.wait)) camOff('Câmera desligada ao sair da página.'); });
 
 /* ---------- Mesa de som ---------- */
 const FAIXAS = [
@@ -257,6 +300,7 @@ function scrolled() {
     fim.open = 1 - clamp((fp - .28) / .64);
     fim.foot.style.opacity = 1 - step(.03, .16, fim.open); fim.foot.inert = fim.open > .16;
   }
+  if (cam.on && !noPalco()) camOff('Câmera desligada ao sair do palco.');
   aim();
   let on = null; for (const a of navs) if ($(a.hash).getBoundingClientRect().top < innerHeight * .4) on = a;
   navs.forEach(a => { a.classList.toggle('on', a === on); a === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
@@ -304,7 +348,7 @@ let prev = 0;
 function tick(now) {
   const dt = Math.min(.05, (now - prev) / 1000); prev = now;
   if (!document.hidden) {
-    hero.frame(now / 1000, dt); fim.frame(now / 1000, dt); maestro(dt); needle();
+    hero.frame(now / 1000, dt); fim.frame(now / 1000, dt); olhar(now); maestro(dt); needle();
     const m = 1 - Math.exp(-dt * 9);
     for (const L of lines) {
       if (!L.shown || !L.W) continue;
