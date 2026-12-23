@@ -82,57 +82,27 @@ function blind(el, p, n = 9) {
   el.style.visibility = 'visible'; el.style.clipPath = `polygon(${pts.join(',')})`;
 }
 
-/* ---------- Sol atrás das letras (WebGL) ----------
-   A luz nasce no miolo do O, o mesmo ponto que a rolagem atravessa. As letras são recortes na frente dela:
-   cada pixel anda até a fonte e conta quanto do caminho está livre, o que gera os raios e as sombras longas. */
-const FRAG = `precision highp float;
-uniform vec2 R,C;uniform float Rd,T,On,Op,Ft;uniform sampler2D X;
-const vec3 V=vec3(.6235,.549,1.),N=vec3(.043,.035,.063),I=vec3(.07,.047,.122),B=vec3(.957,.937,1.);
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){
- vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),v=C-p;float ds=length(v),D=length(R),k=1.-smoothstep(.1,.5,Op);
- float L=smoothstep(1.5,-1.5,ds-Rd)*mix(smoothstep(1.,-1.,p.y-Ft),1.,smoothstep(.04,.2,Op));
- L=mix(L,1.,smoothstep(.55,.8,Op));
- float tx=texture2D(X,p/R).a,j=h(p+fract(T)),all=0.,open=0.;
- if(k>0.&&tx<.99)for(int i=0;i<28;i++){vec2 s=p+v*((float(i)+j)/28.);float in_=step(length(s-C),Rd);all+=in_;open+=in_*(1.-texture2D(X,s/R).a);}
- float free=all>0.?open/all:1.,far=max(ds-Rd,0.)/D;
- float ray=pow(free,2.2)*exp(-far*3.6)*.62*(1.+1.4*(1.-On));
- vec3 night=N+V*(ray+.22*exp(-far*46.))*k*smoothstep(0.,.25,On);
- vec3 sun=mix(V,mix(vec3(.86,.82,1.),V,smoothstep(0.,1.,ds/max(Rd,1.))),k)*(1.-.42*(1.-free)*k);
- vec3 c=mix(night,sun,L);
- c=mix(c,mix(B,I,L),tx);c+=(j-.5)*.03*k;
- gl_FragColor=vec4(c,1.);}`;
+/* ---------- A luz do O (canvas 2D) ----------
+   O nome tem uma cor só. A única luz é o miolo do O: acende primeiro, revela as letras ao redor
+   e é a porta que a rolagem atravessa até os projetos. */
+const cor = (a, b, k) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], k)))})`;
+const NOITE = [11, 9, 16], OSSO = [244, 239, 255], VIOLETA = [159, 140, 255], APAGADA = [30, 24, 48];
 
 class Luz {
   constructor(stage, rows, o) {
-    this.stage = stage; this.cv = $('.luz', stage); this.foot = $('.foot', stage); this.rows = rows; this.o = o;
-    this.open = o.open; this.on = calm.matches ? 1 : o.on; this.u = .5; this.v = .5; this.pull = 0; this.tu = .5; this.tv = .5; this.amp = calm.matches ? 0 : .9; this.vis = true; this.dirty = true;
-    this.tex = document.createElement('canvas'); this.g = this.tex.getContext('2d');
-    const gl = this.gl = this.cv.getContext('webgl', { antialias: false, alpha: false });
-    if (gl) this.init(gl); else { this.tex.className = 'luz'; this.cv.replaceWith(this.tex); }
-    this.cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
-    this.cv.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(gl); this.dirty = true; });
-    stage.addEventListener('pointermove', e => { if (calm.matches) return; const x = e.clientX / innerWidth, y = e.clientY / innerHeight; if (e.pointerType === 'mouse') { this.tu = x; this.tv = y; this.near = true; } });
-    stage.addEventListener('pointerleave', () => { this.near = false; });
+    this.stage = stage; this.cv = $('.luz', stage); this.g = this.cv.getContext('2d', { alpha: false }); this.foot = $('.foot', stage); this.rows = rows; this.o = o;
+    this.open = o.open; this.on = calm.matches ? 1 : o.on; this.amp = calm.matches ? 0 : .9; this.vis = true; this.dirty = true;
+    this.x = this.y = this.tx = this.ty = 0;   // quanto o brilho do fundo se inclina para o mouse
+    stage.addEventListener('pointermove', e => { if (calm.matches || e.pointerType !== 'mouse') return; this.tx = e.clientX / innerWidth - .5; this.ty = e.clientY / innerHeight - .5; });
+    stage.addEventListener('pointerleave', () => { this.tx = this.ty = 0; });
     new IntersectionObserver(e => { this.vis = e[0].isIntersecting; }).observe(stage);
     this.size();
   }
-  init(gl) {
-    const pr = gl.createProgram();
-    for (const [t, s] of [[gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'], [gl.FRAGMENT_SHADER, FRAG]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(sh)); gl.attachShader(pr, sh); }
-    gl.linkProgram(pr); gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    this.un = {}; for (const k of ['R', 'C', 'Rd', 'T', 'On', 'Op', 'Ft']) this.un[k] = gl.getUniformLocation(pr, k);
-  }
   size() {
-    this.w = this.stage.clientWidth; this.h = this.stage.clientHeight; this.d = Math.min(devicePixelRatio || 1, 1.5);
-    for (const c of [this.cv, this.tex]) { c.width = Math.round(this.w * this.d); c.height = Math.round(this.h * this.d); }
-    this.gl?.viewport(0, 0, this.cv.width, this.cv.height); this.dirty = true;
+    this.w = this.stage.clientWidth; this.h = this.stage.clientHeight; this.d = Math.min(devicePixelRatio || 1, 2);
+    this.cv.width = Math.round(this.w * this.d); this.cv.height = Math.round(this.h * this.d); this.dirty = true;
   }
-  text() {
+  draw() {
     const { g, w, h, d, rows } = this, pad = clamp(w * .032, 16, 56), W = w - pad * 2, top = 74, gap = clamp(w * .014, 8, 22);
     const free = this.foot.offsetTop - 26 - top, op = this.open, z = step(.12, 1, op), hs = rows.map(r => W / minWidth(r) / 1.35);
     let left = free - gap * (rows.length - 1), n = rows.length; const Hs = [];
@@ -145,30 +115,40 @@ class Luz {
     });
     const t = set[this.o.row], O = t.O, ox = pad + O.x + O.w / 2, oy = t.y - t.H / 2;
     const max = 1.15 * Math.max(w / (O.w * .34), h / (t.H * .5)), s = Math.exp(Math.log(max) * z), k = step(.05, .55, op), cx = lerp(ox, w / 2, k), cy = lerp(oy, h / 2, k);
-    this.O = [cx, cy];
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.tex.width, this.tex.height);
+    const on = 1 - (1 - this.on) ** 3, R = Math.hypot(w, h);
+
+    g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = cor(NOITE, VIOLETA, +(op >= .999)); g.fillRect(0, 0, w, h);
     if (op >= .999) return;
-    g.setTransform(d * s, 0, 0, d * s, d * (cx - ox * s), d * (cy - oy * s)); g.fillStyle = this.gl ? '#000' : '#f4efff'; g.beginPath();
-    const put = (o, a, b, c, e) => o === 'M' ? g.moveTo(a, b) : o === 'L' ? g.lineTo(a, b) : o === 'Q' ? g.quadraticCurveTo(a, b, c, e) : g.closePath();
-    for (const r of set) for (const l of r.L) trace(l, pad, r.y, put);
-    g.fill();
+    const bx = cx + this.x * w * .22, by = cy + this.y * h * .3, r = R * .62, b = g.createRadialGradient(bx, by, 0, bx, by, r);   // brilho macio atrás do nome
+    for (let i = 0; i <= 8; i++) b.addColorStop(i / 8, `rgba(159,140,255,${(.3 * on * (1 - i / 8) ** 2.4).toFixed(4)})`);
+    g.fillStyle = b; g.fillRect(0, 0, w, h);
+
+    g.setTransform(d * s, 0, 0, d * s, d * (cx - ox * s), d * (cy - oy * s));
+    const put = c => (o, a, b, x, y) => o === 'M' ? c.moveTo(a, b) : o === 'L' ? c.lineTo(a, b) : o === 'Q' ? c.quadraticCurveTo(a, b, x, y) : c.closePath();
+    let miolo, min = 1e9, cur, lo, hi;
+    trace(O, pad, t.y, (o, a, b, x, y) => {
+      if (o === 'M') { cur = new Path2D(); lo = 1e9; hi = -1e9; }
+      if (o !== 'Z') for (const v of o === 'Q' ? [a, x] : [a]) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      put(cur)(o, a, b, x, y);
+      if (o === 'Z' && hi - lo < min) { min = hi - lo; miolo = cur; }
+    });
+    g.fillStyle = g.strokeStyle = cor(APAGADA, VIOLETA, step(0, .35, this.on)); g.lineWidth = 2 / s; g.fill(miolo); g.stroke(miolo);
+
+    const letra = cor(OSSO, VIOLETA, step(.45, .8, op));   // no meio do caminho as letras viram a própria luz
+    if (on < 1) {
+      const e = R * 1.5 * step(.12, 1, this.on) + 1, f = g.createRadialGradient(ox, oy, 0, ox, oy, e);
+      f.addColorStop(0, letra); f.addColorStop(.55, letra); f.addColorStop(1, cor(APAGADA, OSSO, 0)); g.fillStyle = f;
+    } else g.fillStyle = letra;
+    g.beginPath(); for (const r of set) for (const l of r.L) trace(l, pad, r.y, put(g)); g.fill();
   }
   frame(t, dt) {
-    if (!this.vis || this.lost) return;
-    const m = 1 - Math.exp(-dt * 4), tu = this.near ? this.tu : .5, tv = this.near ? this.tv : .5, tp = this.near ? 1 : 0;   // sem mouse, o sol volta para o O
-    const busy = this.dirty || Math.abs(tu - this.u) + Math.abs(tv - this.v) + Math.abs(tp - this.pull) > .0015 || this.on < 1 || this.amp > .004;
-    if (!busy) return; this.dirty = false;
-    this.u += (tu - this.u) * m; this.v += (tv - this.v) * m; this.pull += (tp - this.pull) * m; this.amp *= Math.exp(-dt * 2.6);   // o nome abre com a luz e para
-    if (calm.matches) { this.pull = 0; this.amp = 0; this.on = 1; }
-    if (this.on < 1) this.on = Math.min(1, this.on + dt / 1.9);
-    this.text();
-    const { gl, un, d, w, h, open } = this; if (!gl) return;
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.tex);
-    const rest = w / h < .9 ? w * .46 : Math.min(w * .29, h * .5), cover = Math.hypot(w, h), on = 1 - (1 - this.on) ** 3;
-    const pull = .5 * this.pull * (1 - step(0, .2, open)), rd = Math.exp(lerp(Math.log(rest), Math.log(cover), step(.02, .6, open))) * on;
-    gl.uniform2f(un.R, w * d, h * d); gl.uniform2f(un.C, d * lerp(this.O[0], this.u * w, pull), d * lerp(this.O[1], this.v * h, pull));
-    gl.uniform1f(un.Rd, d * rd); gl.uniform1f(un.T, t); gl.uniform1f(un.On, on); gl.uniform1f(un.Op, open); gl.uniform1f(un.Ft, d * (this.foot.offsetTop - 8));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!this.vis) return;
+    const m = 1 - Math.exp(-dt * 4);
+    if (!this.dirty && Math.abs(this.tx - this.x) + Math.abs(this.ty - this.y) < .002 && this.on === 1 && this.amp < .004) return;
+    this.dirty = false; this.x += (this.tx - this.x) * m; this.y += (this.ty - this.y) * m; this.amp *= Math.exp(-dt * 2.6);   // o nome abre com a luz e para
+    if (calm.matches) { this.x = this.y = this.amp = 0; this.on = 1; }
+    this.on = Math.min(1, this.on + dt / 1.7);
+    this.draw();
   }
 }
 const hero = new Luz($('.hero .stage'), ['MARCELO', 'LUAN'], { row: 0, open: 0, on: 0, rest: .3 });
