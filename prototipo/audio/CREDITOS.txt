@@ -1,0 +1,5 @@
+"La", de Shane Ivers (https://www.silvermansound.com), licença CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/deed.pt-br
+
+Modificada: trecho de 16 segundos, separado em sete instrumentos pelo projeto
+https://github.com/OKktsu/separador-de-instrumentos e convertido para mono.

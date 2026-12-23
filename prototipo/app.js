@@ -46,12 +46,7 @@ const bell = (n, u, s = .17) => Array.from({ length: n }, (_, i) => Math.exp(-((
 const lines = $$('.k').map(el => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS(svg.namespaceURI, 'path');
   svg.setAttribute('aria-hidden', 'true'); svg.append(path); el.append(svg);
-  const L = { el, svg, path, str: el.dataset.k, vh: +el.dataset.vh, fix: 'fix' in el.dataset, pin: 'pin' in el.dataset, u: .5, tu: .5, a: .25, ta: .25, hover: false, W: 0, H: 0, dirty: true, shown: false };
-  if (!L.fix) {
-    const area = el.closest('.wall a') || el;
-    area.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || calm.matches) return; const r = el.getBoundingClientRect(); L.hover = true; L.tu = (e.clientX - r.left) / r.width; L.ta = .85; });
-    area.addEventListener('pointerleave', () => { L.hover = false; aim(); });
-  }
+  const L = { el, svg, path, str: el.dataset.k, vh: +el.dataset.vh, fix: 'fix' in el.dataset, pin: 'pin' in el.dataset, u: .5, tu: .5, a: 0, ta: 0, W: 0, H: 0, dirty: true, shown: false };
   return L;
 });
 function sizeLine(L) {
@@ -67,12 +62,14 @@ function drawLine(L) {
 }
 const seen = new IntersectionObserver(es => es.forEach(e => { const L = lines.find(l => l.el === e.target); L.shown = e.isIntersecting; }), { rootMargin: '20%' });
 lines.forEach(L => seen.observe(L.el));
-function aim() {                    // sem mouse, a rolagem passa a luz pela linha
+/* As letras só se mexem na chegada: a onda passa e a linha assenta, igual e parada, antes da zona de leitura. */
+function arrive(L, a) { L.tu = a; L.ta = .8 * (1 - step(.35, 1, a)); }
+function aim() {
   for (const L of lines) {
-    if (L.hover || L.fix) continue;
+    if (L.fix) continue;
     if (calm.matches) { L.tu = L.u = .5; L.ta = L.a = 0; continue; }
     if (L.pin && !flat) continue;
-    const r = L.el.getBoundingClientRect(); L.tu = clamp((r.top + r.height / 2) / innerHeight, -.1, 1.1); L.ta = .5;
+    const r = L.el.getBoundingClientRect(); arrive(L, clamp((innerHeight - r.top - r.height / 2) / (innerHeight * .4)));
   }
 }
 
@@ -103,18 +100,17 @@ void main(){
  float sf=mix(.05,.012,smoothstep(-1.6,1.6,q.x));
  vec2 D=abs(q)-vec2(1.5,A.y/U);float bx=max(D.x,D.y);
  float L=smoothstep(sf*1.6,-sf*1.6,bx);
- float mu=min(min(abs(q.x),abs(abs(q.x)-1.5)),abs(q.y));
- mu=min(abs(q.x),abs(q.y));L*=smoothstep(.012,.03+sf*1.5,mu);
+ float da=.34*(1.-smoothstep(.012,.03+sf*1.5,min(abs(q.x),abs(q.y))));
  float sl=fract(q.y*7.);L*=mix(smoothstep(On*1.15,On*1.15-.14,sl),1.,smoothstep(.85,1.,On));
  float lf=max(sprig(q,vec2(1.55,-1.),vec2(-.75,.5),.27,.008,0.,.88),sprig(q,vec2(1.9,.05),vec2(.2,.95),.2,.03,2.,.62));
  lf=max(lf,sprig(q,vec2(.5,-1.2),vec2(-1.15,-.62),.15,.045,4.,.5));
- L*=1.-lf*(1.-smoothstep(.5,.85,Op));
+ da=max(da,lf*.4)*(1.-smoothstep(.5,.85,Op));                       // sombras leves: o nome continua legível sobre elas
  L*=mix(smoothstep(Ft,Ft-90.,p.y),1.,smoothstep(.12,.4,Op));
  L=mix(L,1.,smoothstep(.55,.8,Op));
  vec2 uv=vec2(p.x,p.y)/R;float tx=texture2D(X,uv).a;
  vec2 so=vec2(.02,-.034)*A.x/R*.8;float sh=0.;for(int i=0;i<5;i++)sh+=texture2D(X,uv+so*(.55+.16*float(i))).a*.2;
  float k=1.-smoothstep(.1,.5,Op);
- float lit=L*(1.-.5*sh*k);
+ float lit=L*(1.-da)*(1.-.32*sh*k);
  vec3 c=mix(N+V*.17*exp(-max(bx,0.)*2.6)*k*On,V*mix(1.,.93+.1*smoothstep(-1.,1.,q.x-q.y),k),lit);
  vec3 tc=mix(B,I,smoothstep(.38,.56,L));
  c=mix(c,tc,tx);c+=(h(p+fract(T))-.5)*.035*k;
@@ -123,7 +119,7 @@ void main(){
 class Luz {
   constructor(stage, rows, o) {
     this.stage = stage; this.cv = $('.luz', stage); this.foot = $('.foot', stage); this.rows = rows; this.o = o;
-    this.open = o.open; this.on = calm.matches ? 1 : o.on; this.u = .5; this.v = .5; this.tu = .5; this.tv = .5; this.wind = 1; this.gust = 0; this.amp = .15; this.vis = true; this.dirty = true;
+    this.open = o.open; this.on = calm.matches ? 1 : o.on; this.u = .5; this.v = .5; this.tu = .5; this.tv = .5; this.wind = 1; this.gust = 0; this.amp = calm.matches ? 0 : .9; this.vis = true; this.dirty = true;
     this.tex = document.createElement('canvas'); this.g = this.tex.getContext('2d');
     const gl = this.gl = this.cv.getContext('webgl', { antialias: false, alpha: false });
     if (gl) this.init(gl); else { this.tex.className = 'luz'; this.cv.replaceWith(this.tex); }
@@ -157,7 +153,7 @@ class Luz {
     const tot = Hs.reduce((a, b) => a + b, 0) + gap * (rows.length - 1); let y = top + (free - tot) * (w < 760 ? .5 : 1);
     const set = rows.map((r, j) => {
       const len = [...r].length, o = r.lastIndexOf('O'), hit = j === this.o.row;
-      let u = lerp(this.u, hit ? (o + .5) / len : 1 - this.u, step(0, .3, op)); if (j !== this.o.row) u = lerp(u, 1 - u, .35);
+      let u = lerp(this.o.rest, hit ? (o + .5) / len : .5, step(0, .3, op));
       const L = setLine(r, W, Hs[j], bell(len, u, .2), this.amp + (hit ? .7 * step(0, .4, op) : 0)), row = { L, y: y + Hs[j], H: Hs[j], O: L[r.indexOf('O')] }; y += Hs[j] + gap; return row;
     });
     const t = set[this.o.row], O = t.O, ox = pad + O.x + O.w / 2, oy = t.y - t.H / 2;
@@ -173,11 +169,11 @@ class Luz {
     if (!this.vis || this.lost) return;
     const auto = this.near ? 0 : 1, m = 1 - Math.exp(-dt * 5);
     const tu = auto ? this.o.rest : this.tu, tv = auto ? .5 : this.tv;
-    const busy = this.dirty || Math.abs(tu - this.u) + Math.abs(tv - this.v) > .0008 || this.wind > .012 || Math.abs(this.gust) > .002 || this.on < 1;
+    const busy = this.dirty || Math.abs(tu - this.u) + Math.abs(tv - this.v) > .0008 || this.wind > .012 || Math.abs(this.gust) > .002 || this.on < 1 || this.amp > .004;
     if (!busy) return; this.dirty = false;
-    this.u += (tu - this.u) * m; this.v += (tv - this.v) * m; this.amp += ((this.near ? .8 : .45) - this.amp) * m;
+    this.u += (tu - this.u) * m; this.v += (tv - this.v) * m; this.amp *= Math.exp(-dt * 2.6);   // o nome abre com a luz e para
     this.wind *= Math.exp(-dt * .55); this.gust *= Math.exp(-dt * 2.2);
-    if (calm.matches) { this.u = this.o.rest; this.amp = .45; this.wind = this.gust = 0; this.on = 1; }
+    if (calm.matches) { this.u = this.o.rest; this.amp = 0; this.wind = this.gust = 0; this.on = 1; }
     if (this.on < 1) this.on = Math.min(1, this.on + dt / 1.5);
     this.text();
     const { gl, un, d, w, h, open } = this; if (!gl) return;
@@ -231,8 +227,49 @@ function maestro(dt) {
   }
 }
 
+/* ---------- Mesa de som ---------- */
+const FAIXAS = [
+  ['vocals', 'Voz', '81 95 86 89 95 88 85 84 88 69 95 100 95 65 77 87 81 84 86 83 93 98 91 78 80 83 88 89 85 90 87 92 96 86 59 50 96 93 80 87 93 82 89 94 88 91 83 94 83 81 91 91 94 95 93 83 100 84 90 84 81 83 88 83 72 70 70 79 85 90 81 85 90 100 89 91 73 39 32 6'],
+  ['drums', 'Bateria', '86 96 76 85 76 83 85 97 65 91 87 89 90 77 90 81 97 69 91 88 94 88 79 88 77 70 77 95 89 56 99 57 90 86 70 91 86 65 95 99 76 91 85 75 80 56 88 78 94 44 91 78 91 90 79 85 87 78 81 93 90 62 94 56 94 87 73 81 81 67 100 85 83 90 90 75 75 83 89 89'],
+  ['bass', 'Baixo', '71 75 73 81 82 81 87 90 83 82 78 83 83 72 78 84 77 81 80 81 79 83 86 100 72 64 76 80 70 73 71 75 89 78 77 72 70 84 80 79 82 95 73 64 88 72 89 82 86 73 76 83 92 73 84 85 82 69 78 84 84 86 87 82 73 85 86 76 70 81 83 84 76 76 80 61 80 61 81 82'],
+  ['guitar-1', 'Guitarra solo', '37 35 31 25 26 32 32 30 37 15 18 29 26 20 20 17 18 14 19 19 20 19 24 22 24 22 23 24 18 18 17 36 19 24 26 21 39 59 68 48 57 62 67 81 86 73 60 97 68 69 80 54 100 62 56 90 55 52 38 41 40 34 14 33 31 27 29 33 36 49 43 48 36 42 44 58 37 36 40 38'],
+  ['guitar-2', 'Guitarra base', '73 88 93 73 68 81 70 74 83 61 64 98 100 82 81 68 74 57 78 71 80 73 79 91 86 77 89 94 65 63 49 75 70 81 95 77 66 73 78 84 81 82 83 58 72 69 77 73 80 61 56 46 71 71 71 72 90 79 90 80 78 72 54 66 82 59 92 76 84 94 56 66 54 60 69 77 73 73 63 72'],
+  ['piano', 'Piano', '80 73 71 77 71 58 78 59 69 74 82 97 62 74 91 75 78 63 57 58 97 80 74 90 90 78 36 73 70 58 51 73 72 60 74 83 87 45 81 78 70 80 76 86 63 80 62 60 58 80 78 58 86 71 72 82 79 92 54 70 61 58 94 96 88 69 72 89 61 34 80 81 64 81 70 73 68 100 96 49'],
+  ['other', 'Resto', '61 47 61 53 43 74 54 54 56 43 45 58 65 89 49 56 42 48 55 45 64 66 49 58 34 27 54 46 47 49 55 48 50 55 64 54 36 50 32 59 36 51 41 44 60 46 36 47 59 43 35 60 60 62 47 66 48 55 58 49 66 54 48 51 53 64 63 53 49 43 33 42 38 37 44 49 54 56 42 100'],
+];
+const som = { ctx: null, src: [], gain: [], on: false, t0: 0, dur: 15.9, st: $('#som'), bt: $('#tocar') };
+const mudo = FAIXAS.map(() => false);
+$('.canais-som').innerHTML = FAIXAS.map(([, nome, p]) => `<button aria-pressed="true" aria-label="${nome}"><span>${nome}</span><svg viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true"><path d="${p.split(' ').map((v, i) => `M${i + .15} ${50 - v / 2}h.7v${v}h-.7z`).join('')}"/></svg><em aria-hidden="true">Ligado</em></button>`).join('') + '<i class="agulha"></i>';
+const canais = $$('.canais-som button'), agulha = $('.agulha');
+canais.forEach((b, i) => b.onclick = () => {
+  mudo[i] = !mudo[i]; b.setAttribute('aria-pressed', !mudo[i]); $('em', b).textContent = mudo[i] ? 'Mudo' : 'Ligado';
+  if (som.on) som.gain[i].gain.setTargetAtTime(mudo[i] ? 0 : 1, som.ctx.currentTime, .02);
+});
+som.load = async () => {
+  let n = 0; som.st.textContent = 'Carregando os instrumentos.';
+  som.buf = await Promise.all(FAIXAS.map(async ([k]) => { const r = await fetch(`./audio/${k}.mp3`); if (!r.ok) throw r.status; const b = await som.ctx.decodeAudioData(await r.arrayBuffer()); som.st.textContent = `Carregando: ${++n} de ${FAIXAS.length}.`; return b; }));
+};
+som.stop = () => { som.src.forEach(s => s.stop()); som.src = []; som.on = false; som.bt.textContent = 'Tocar'; som.st.textContent = 'Ouça e desligue um instrumento.'; agulha.style.visibility = 'hidden'; };
+som.bt.onclick = async () => {
+  if (som.on) return som.stop(); if (som.busy) return; som.busy = true;
+  try {
+    som.ctx ||= new (window.AudioContext || window.webkitAudioContext)(); som.ctx.resume(); if (!som.buf) await som.load();
+    const at = som.ctx.currentTime + .06; som.dur = Math.min(...som.buf.map(b => b.duration)) - .1;
+    som.gain = som.buf.map((_, i) => { const g = som.ctx.createGain(); g.gain.value = mudo[i] ? 0 : 1; g.connect(som.ctx.destination); return g; });
+    som.src = som.buf.map((b, i) => { const s = som.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .04; s.loopEnd = .04 + som.dur; s.connect(som.gain[i]); s.start(at, .04); return s; });
+    som.t0 = at; som.on = true; som.bt.textContent = 'Parar'; som.st.textContent = 'Desligue um instrumento e ouça a diferença.'; agulha.style.visibility = innerWidth > 760 ? 'visible' : 'hidden';
+  } catch { som.st.textContent = 'Não consegui carregar o som. Abra a mesa completa pelo botão do projeto.'; }
+  som.busy = false;
+};
+function needle() {
+  if (!som.on) return; const v = $('svg', canais[0]), p = Math.max(0, som.ctx.currentTime - som.t0) % som.dur / 16;
+  agulha.style.transform = `translateX(${v.getBoundingClientRect().left - agulha.parentNode.getBoundingClientRect().left + v.clientWidth * p}px)`;
+}
+
 /* ---------- Rolagem ---------- */
 const deck = $('.deck'), arts = $$('article'), dl = arts.map(a => lines.find(l => a.contains(l.el))), curtain = $('.curtain'), fimT = $('.fim'), navs = $$('.bar nav a');
+const PASS = .8, READ = 1.1, START = i => 1 + (i - 1) * (PASS + READ), DECK = 1 + (arts.length - 1) * (PASS + READ);   // passagem e leitura
+const fotos = $$('.wall .foto').map(b => [$('img', b), b]);
 const prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
 let lastY = scrollY;
 function scrolled() {
@@ -241,14 +278,16 @@ function scrolled() {
   if (!flat) {
     const p = prog($('.hero')); hero.open = clamp(p / .94);
     hero.foot.style.opacity = 1 - step(.03, .14, hero.open); hero.foot.inert = hero.open > .14;
-    const q = prog(deck) * 4.6, at = [q / 1 - 0, (q - .9) / .8, (q - 2.7) / .8];   // unidades de tela
-    let cur = 0;   // os três continuam no Tab e no leitor de tela
+    const q = prog(deck) * DECK, top = deck.getBoundingClientRect().top / innerHeight;   // unidades de tela
+    let cur = 0;   // todos continuam no Tab e no leitor de tela
     arts.forEach((a, i) => {
-      const o = i ? clamp(at[i]) : 1; if (i) blind(a, o); if (o > .5) cur = i;
-      const im = $('img', a), z = i ? 1.14 - .14 * step(0, 1, o) : 1; if (im) im.style.transform = `scale(${z})`;
-      const L = dl[i]; if (!L.hover) { const from = [-.6, .9, 2.7][i]; L.tu = clamp((q - from) / 1.8, -.05, 1.05); L.ta = .85 - .25 * step(0, 1, o); }
+      const o = i ? clamp((q - START(i)) / PASS) : 1; if (i) blind(a, o); if (o > .5) cur = i;
+      const im = $('img', a); if (im) im.style.transform = `scale(${1.14 - .14 * step(0, 1, o)})`;
+      arrive(dl[i], i ? o : clamp(1 - top));
     });
     arts.forEach((a, i) => { a.style.pointerEvents = i === cur ? '' : 'none'; });
+    if (som.on && (cur || top > .7)) som.stop();
+    fotos.forEach(([im, box]) => { const f = box.getBoundingClientRect(); blind(im, clamp((innerHeight * .96 - f.top) / (innerHeight * .42)), 7); });
     const r = lab.getBoundingClientRect(), v = innerHeight; M.p = clamp((v * .75 - r.top) / (v * 1.15)); M.dirty = true;
     blind(curtain, clamp((-r.top - (r.height - v * 1.75)) / (v * .72)));
     $('.ctl').inert = M.p < .5;
@@ -262,21 +301,19 @@ function scrolled() {
 }
 function layout() {
   flat = isFlat(); root.classList.toggle('flat', flat);
-  if (flat) { hero.open = fim.open = 0; M.p = 1; for (const e of [...arts, curtain, fim.cv, hero.foot, fim.foot, $('.ctl')]) { e.style.clipPath = e.style.visibility = e.style.opacity = ''; e.style.pointerEvents = ''; e.inert = false; } $$('article img').forEach(i => i.style.transform = ''); }
+  if (flat) { hero.open = fim.open = 0; M.p = 1; for (const e of [...arts, ...fotos.map(f => f[0]), curtain, fim.cv, hero.foot, fim.foot, $('.ctl')]) { e.style.clipPath = e.style.visibility = e.style.opacity = ''; e.style.pointerEvents = ''; e.inert = false; } $$('article img').forEach(i => i.style.transform = ''); }
   hero.size(); fim.size(); lines.forEach(sizeLine); M.dirty = true; scrolled();
 }
 /* Tab: leva a rolagem até o projeto focado */
 arts.forEach((a, i) => a.addEventListener('focusin', e => {
   if (flat || !e.target.matches(':focus-visible')) return;
-  const r = deck.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * [.02, .42, .84][i], behavior: 'instant' });
+  const r = deck.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (i ? START(i) + PASS + READ * .4 : .1) / DECK, behavior: 'instant' });
 }));
 let lw = 0, lh = 0;
 new ResizeObserver(() => { const s = hero.stage; if (s.clientWidth !== lw || s.clientHeight !== lh) { lw = s.clientWidth; lh = s.clientHeight; layout(); } }).observe(hero.stage);
 calm.addEventListener('change', layout);
 addEventListener('scroll', scrolled, { passive: true });
-
-/* ---------- Projetos menores: a prévia segue o cursor ---------- */
-$$('.wall a').forEach(a => { const im = $('img', a); let x = 0, y = 0; a.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = im.offsetWidth, c = im.offsetHeight; x = clamp(e.clientX + 28, 8, innerWidth - b - 8); y = clamp(e.clientY - c - 24, 8, innerHeight - c - 8); if (getComputedStyle(im).position === 'fixed') im.style.transform = `translate(${x}px,${y}px)`; }); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && som.on) som.stop(); });
 
 /* ---------- Tecnologias ---------- */
 const core = ['Angular 14+', 'TypeScript', '.NET', 'C#'];
@@ -300,7 +337,7 @@ let prev = 0;
 function tick(now) {
   const dt = Math.min(.05, (now - prev) / 1000); prev = now;
   if (!document.hidden) {
-    hero.frame(now / 1000, dt); fim.frame(now / 1000, dt); maestro(dt);
+    hero.frame(now / 1000, dt); fim.frame(now / 1000, dt); maestro(dt); needle();
     const m = 1 - Math.exp(-dt * 9);
     for (const L of lines) {
       if (!L.shown || !L.W) continue;

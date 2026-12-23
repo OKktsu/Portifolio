@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marcelo Luan, protótipo</title>
-<meta name="claude:search" content="Protótipo do portfólio de Marcelo Luan, desenvolvedor full stack em Curitiba. A luz de uma janela ilumina o nome em letras gigantes que esticam com o mouse; a rolagem atravessa a letra O, abre os projetos em persianas e termina no contato. Violeta, preto e papel, com tipografia variável.">
+<meta name="claude:search" content="Protótipo do portfólio de Marcelo Luan, desenvolvedor full stack em Curitiba. A luz de uma janela ilumina o nome em letras gigantes; a rolagem atravessa a letra O, abre os projetos em persianas e termina no contato. Uma mesa de som toca uma música separada em sete instrumentos. Violeta, preto e papel, com tipografia variável.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0910">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,16 +32,28 @@
   <div class="track deck">
     <div class="stage">
       <article class="violet">
+        <div class="top"><span>Separador de instrumentos</span><span>Demo e código</span></div>
+        <h3><span class="vh">Separador de instrumentos</span><span class="k" data-k="SEPARADOR" data-vh=".17" data-pin></span></h3>
+        <div class="body">
+          <figure class="mesa">
+            <div class="canais-som" role="group" aria-label="Instrumentos. Desligue ou ligue cada um."></div>
+            <div class="toca"><button class="btn" id="tocar">Tocar</button><p id="som" role="status">Ouça e desligue um instrumento.</p></div>
+            <figcaption>Trecho de <a href="https://www.silvermansound.com">“La”, Shane Ivers</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>, separado</figcaption>
+          </figure>
+          <div class="txt"><p class="oque">Você joga uma música e recebe cada instrumento em um canal.</p><p>Depois dá para mixar, repetir um trecho em meia velocidade, ver a tablatura e baixar cada faixa, tudo no próprio computador.</p><p class="tech">Python, FastAPI, PyTorch, Demucs</p><div class="acts"><a class="btn" href="https://okktsu.github.io/separador-de-instrumentos/">Abrir a mesa</a><a class="btn line" href="https://github.com/OKktsu/separador-de-instrumentos">Ver código</a></div></div>
+        </div>
+      </article>
+      <article class="night">
         <div class="top"><span>Comunicação em tempo real</span><span>Demo e código</span></div>
-        <h3><span class="vh">Mensagens</span><span class="k" data-k="MENSAGENS" data-vh=".22" data-pin></span></h3>
+        <h3><span class="vh">Mensagens</span><span class="k" data-k="MENSAGENS" data-vh=".17" data-pin></span></h3>
         <div class="body">
           <figure><img src="../public/projetos/mensagens.webp" width="1140" height="627" alt="Tela do Mensagens com lista de conversas à esquerda e um chat aberto"></figure>
-          <div class="txt"><p>Mensagens diretas, grupos e chamadas. Separei a API em rotas, controllers e serviços, com eventos via Socket.IO e chamadas via WebRTC.</p><p class="tech">React, Node.js, PostgreSQL, WebRTC</p><div class="acts"><a class="btn" href="https://frontend-beta-kohl-59.vercel.app/">Abrir projeto</a><a class="btn line" href="https://github.com/OKktsu/Mensagens">Ver código</a></div></div>
+          <div class="txt"><p class="oque">Mensagens diretas, grupos e chamadas.</p><p>Separei a API em rotas, controllers e serviços, com eventos via Socket.IO e chamadas via WebRTC.</p><p class="tech">React, Node.js, PostgreSQL, WebRTC</p><div class="acts"><a class="btn" href="https://frontend-beta-kohl-59.vercel.app/">Abrir projeto</a><a class="btn line" href="https://github.com/OKktsu/Mensagens">Ver código</a></div></div>
         </div>
       </article>
       <article class="paper">
         <div class="top"><span>Arquitetura e testes</span><span>Repositório</span></div>
-        <h3><span class="vh">AgendaPro</span><span class="k" data-k="AGENDAPRO" data-vh=".22" data-pin></span></h3>
+        <h3><span class="vh">AgendaPro</span><span class="k" data-k="AGENDAPRO" data-vh=".17" data-pin></span></h3>
         <div class="body">
           <figure class="agenda" role="img" aria-label="Ilustração: agendas de três empresas isoladas; uma segunda reserva às 10h na Empresa B é recusada e o lembrete da reserva válida segue para a fila">
             <div class="grade" aria-hidden="true">
@@ -52,23 +64,23 @@
             </div>
             <div class="fluxo" aria-hidden="true"><span>Reserva na API</span><span>Transação no PostgreSQL</span><span>Lembrete na fila</span></div>
           </figure>
-          <div class="txt"><p>Plataforma de reservas que isola os dados por empresa, evita horários sobrepostos e processa lembretes em fila. Os testes de integração usam PostgreSQL e Redis reais.</p><p class="tech">React, Fastify, PostgreSQL, Redis</p><div class="acts"><a class="btn" href="https://github.com/OKktsu/AgendaPro">Ver repositório</a></div></div>
+          <div class="txt"><p class="oque">Plataforma de reservas que isola os dados por empresa.</p><p>Evita horários sobrepostos e processa lembretes em fila. Os testes de integração usam PostgreSQL e Redis reais.</p><p class="tech">React, Fastify, PostgreSQL, Redis</p><div class="acts"><a class="btn" href="https://github.com/OKktsu/AgendaPro">Ver repositório</a></div></div>
         </div>
       </article>
       <article class="night">
         <div class="top"><span>Produto full stack</span><span>Demo</span></div>
-        <h3><span class="vh">MenuBuilder</span><span class="k" data-k="MENUBUILDER" data-vh=".22" data-pin></span></h3>
+        <h3><span class="vh">MenuBuilder</span><span class="k" data-k="MENUBUILDER" data-vh=".17" data-pin></span></h3>
         <div class="body">
           <figure><img src="../public/projetos/menu.webp" width="1600" height="782" alt="Tela de entrada do MenuBuilder ao lado de um cardápio com QR Code"></figure>
-          <div class="txt"><p>Cardápios digitais via QR Code, com painel para restaurantes atualizarem o menu sem depender de uma nova publicação.</p><p class="tech">Angular, TypeScript, C#, .NET</p><div class="acts"><a class="btn" href="https://menu-builder-front.vercel.app/login">Abrir projeto</a></div></div>
+          <div class="txt"><p class="oque">Cardápios digitais via QR Code.</p><p>Um painel permite que os restaurantes atualizem o menu sem depender de uma nova publicação.</p><p class="tech">Angular, TypeScript, C#, .NET</p><div class="acts"><a class="btn" href="https://menu-builder-front.vercel.app/login">Abrir projeto</a></div></div>
         </div>
       </article>
     </div>
   </div>
   <div class="night pad wall">
-    <a href="https://infraprojeto.netlify.app/login"><span class="vh">Projeto Infra.</span><span class="k" data-k="PROJETO INFRA" data-vh=".2"></span><span class="meta"><span>Aplicação web</span><span>Abrir demo</span></span><img src="../public/projetos/infra.webp" width="1600" height="794" loading="lazy" alt=""></a>
-    <a href="https://okktsu.github.io/Sidebar/"><span class="vh">Sidebar.</span><span class="k" data-k="SIDEBAR" data-vh=".2"></span><span class="meta"><span>Interface web</span><span>Abrir demo</span></span><img src="../public/img/sidebar.webp" width="1600" height="758" loading="lazy" alt=""></a>
-    <a href="https://okktsu.github.io/Projeto_NetflixLogin/"><span class="vh">Netflix Login Clone.</span><span class="k" data-k="NETFLIX LOGIN" data-vh=".2"></span><span class="meta"><span>Clone, estudo de interface</span><span>Abrir demo</span></span><img src="../public/img/projeto-netflix.webp" width="1600" height="782" loading="lazy" alt=""></a>
+    <a href="https://infraprojeto.netlify.app/login"><span class="nome"><span class="vh">Projeto Infra.</span><span class="k" data-k="PROJETO INFRA" data-vh=".2"></span><span class="meta"><span>Aplicação web</span><span>Abrir demo</span></span></span><span class="foto"><img src="../public/projetos/infra.webp" width="1600" height="794" loading="lazy" alt=""></span></a>
+    <a href="https://okktsu.github.io/Sidebar/"><span class="nome"><span class="vh">Sidebar.</span><span class="k" data-k="SIDEBAR" data-vh=".2"></span><span class="meta"><span>Interface web</span><span>Abrir demo</span></span></span><span class="foto"><img src="../public/img/sidebar.webp" width="1600" height="758" loading="lazy" alt=""></span></a>
+    <a href="https://okktsu.github.io/Projeto_NetflixLogin/"><span class="nome"><span class="vh">Netflix Login Clone.</span><span class="k" data-k="NETFLIX LOGIN" data-vh=".2"></span><span class="meta"><span>Clone, estudo de interface</span><span>Abrir demo</span></span></span><span class="foto"><img src="../public/img/projeto-netflix.webp" width="1600" height="782" loading="lazy" alt=""></span></a>
   </div>
 </section>
 
@@ -77,7 +89,7 @@
     <h2 id="mae-t" class="vh">Maestro, laboratório interativo</h2>
     <canvas id="palco" tabindex="0" role="img" aria-label="Palco de letras. Use o mouse, o toque ou as setas do teclado para reger."></canvas>
     <div class="ctl">
-      <p>Rege as letras: move o mouse, toca na tela ou usa as setas.</p>
+      <p><strong>Maestro</strong> Um laboratório para reger letras: move o mouse, toca na tela ou usa as setas.</p>
       <div class="acts" role="group" aria-label="Efeitos"><button class="btn line" data-mode="rastro" aria-pressed="true">Rastro</button><button class="btn line" data-mode="ondas" aria-pressed="false">Ondas</button><button class="btn line" data-mode="pulso" aria-pressed="false">Pulso</button><button class="btn line" id="pausa" aria-pressed="false">Pausar</button></div>
     </div>
     <div class="curtain paper" aria-hidden="true"></div>
@@ -92,8 +104,8 @@
   <ol class="steps">
     <li><p class="when">Fev. 2025 até hoje</p><div><h3>Faso</h3><p class="role">Desenvolvedor Full Stack Júnior</p><p>Trabalho com Angular e .NET na evolução do X9Tech. Além de simplificar os fluxos de alertas e melhorar consultas, contribuí para o piloto do painel ao vivo e desenvolvi um pipeline de visão computacional em Python.</p></div>
       <figure class="prova"><figcaption>Processar um vídeo de 59 s, em um teste do pipeline com GPU. A largura de cada número é o tempo que levou.</figcaption>
-        <div><span class="vh">Antes, 41 segundos.</span><span class="k" data-k="41 s" data-vh=".26" data-fix></span></div>
-        <div class="d18"><span class="vh">Depois, 18 segundos.</span><span class="k" data-k="18 s" data-vh=".26" data-fix></span></div></figure></li>
+        <div><p>Antes</p><span class="vh">41 segundos.</span><span class="k" data-k="41 s" data-vh=".26" data-fix></span></div>
+        <div class="d18"><p>Depois</p><span class="vh">18 segundos.</span><span class="k" data-k="18 s" data-vh=".26" data-fix></span></div></figure></li>
     <li><p class="when">2024–2026</p><div><h3>PUCPR</h3><p class="role">Análise e Desenvolvimento de Sistemas</p><p>Formação em andamento. Fora do trabalho, projetos como Mensagens e AgendaPro me deram espaço pra juntar interface, API e banco de dados em aplicações completas.</p></div></li>
     <li><p class="when">Concluído</p><div><h3>SENAI</h3><p class="role">Técnico em Mecatrônica</p><p>Minha base técnica antes do desenvolvimento de software, com uma formação voltada a sistemas e automação.</p></div></li>
   </ol>
