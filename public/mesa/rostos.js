@@ -64,3 +64,10 @@ const FUNDO_R={renata:'#6b1416',teo:'#6b4a10',iara:'#3d1a5c',civil:'#1c4258',gua
 function rosto(k){if(ROSTO[k])return ROSTO[k];const v=cnv(300,375),c=v.getContext('2d');c.scale(3,3);c.lineCap=c.lineJoin='round';const g=c.createRadialGradient(34,34,4,50,60,88);g.addColorStop(0,FUNDO_R[k]||'#333');g.addColorStop(1,'#08070a');c.fillStyle=g;c.fillRect(0,0,100,125);
   let s=23;const r=()=>(s=(s*16807)%2147483647)/2147483647;c.strokeStyle='#ffffff10';for(let i=0;i<16;i++){c.lineWidth=.5+r()*2.500;c.beginPath();const x=r()*120-10;c.moveTo(x,0);c.lineTo(x-40,125);c.stroke()}
   (ROSTOS[k]||ROSTOS.civil)(c);c.setTransform(1,0,0,1,0,0);const d=c.getImageData(0,0,300,375),D=d.data;for(let i=0;i<D.length;i+=4){const n=(r()-.5)*20;D[i]+=n;D[i+1]+=n;D[i+2]+=n}c.putImageData(d,0,0);return ROSTO[k]=v}
+
+/* ---------- fotos: as da mesa ficam em fotos/, as enviadas pelas pessoas em FT ---------- */
+const FT={},IMGR={},CORES=['#ff5a54','#ff9440','#ffc23d','#7ed36b','#4fd0c0','#6fb7e8','#bf7bff','#ff7ab8'];
+CORES.forEach((c,i)=>SKIN[c]=[[356,70],[24,80],[40,88],[108,42],[172,48],[205,45],[272,50],[330,55]][i].concat(i===2?'#fff7dd':'#fff'));
+const idCara=c=>typeof c==='string'?c:!c?'civil':c.foto==='@'?FT[c.id]?'@'+c.id:c.kind:c.foto||c.kind;
+function imgDe(k){const src=k[0]==='@'?FT[k.slice(1)]:typeof FOTOS!=='undefined'&&FOTOS.some(f=>f.id===k)?`fotos/${k}.webp`:'';if(!src)return null;const o=IMGR[k];if(o?.src_===src)return o.ok?o:null;const i=new Image();i.src_=src;IMGR[k]=i;i.onload=()=>{i.ok=1;document.querySelectorAll('canvas[data-k]').forEach(c=>c.dataset.k===k&&retrato(c))};i.src=src;return null}
+function guardaFT(){sujoF=true;for(const k in FT)if(!S.chars.some(c=>c.id===k&&c.foto==='@'))delete FT[k];try{localStorage.setItem(KEY+'-fotos',JSON.stringify(FT))}catch(e){dizer('A foto entrou, mas não coube para ficar salva neste navegador.',4000)}}
