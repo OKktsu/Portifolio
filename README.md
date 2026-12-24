@@ -2,6 +2,10 @@
 
 Portfólio profissional com projetos, laboratório Maestro, trajetória, tecnologias, currículo e contato.
 
+**[Abrir o site](https://portifolio-two-delta-16.vercel.app/)**
+
+![Página inicial do portfólio](public/og.png)
+
 ## Executar localmente
 
 ```bash
