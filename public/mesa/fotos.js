@@ -1,0 +1,4 @@
+'use strict';const FOTOS=[{id:'renata',n:'Renata'},{id:'teo',n:'Téo'},{id:'iara',n:'Iara'},
+{id:'g01',n:'Médica',g:1},{id:'g02',n:'Mecânico',g:1},{id:'g03',n:'Estudante',g:1},{id:'g04',n:'Padre',g:1},{id:'g05',n:'Jornalista',g:1},{id:'g06',n:'Atleta',g:1},{id:'g07',n:'Agricultor',g:1},{id:'g08',n:'Cozinheiro',g:1},
+{id:'g09',n:'Militar',g:1},{id:'g10',n:'Professor',g:1},{id:'g11',n:'Musicista punk',g:1},{id:'g12',n:'Vigia',g:1},{id:'g13',n:'Perita',g:1},{id:'g14',n:'Executiva',g:1},{id:'g15',n:'Artista',g:1},{id:'g16',n:'Socorrista',g:1},
+{id:'civil',n:'Agente'},{id:'zumbi',n:'Zumbi'},{id:'paciente',n:'Paciente'},{id:'fera',n:'Fera'},{id:'cirurgiao',n:'Cirurgião'},{id:'amalgama',n:'Amálgama'},{id:'esqueleto',n:'Esqueleto'},{id:'vulto',n:'Vulto'},{id:'inscrito',n:'Inscrito'},{id:'voltaico',n:'Voltaico'},{id:'cultista',n:'Cultista'},{id:'guarda',n:'Segurança'}];
