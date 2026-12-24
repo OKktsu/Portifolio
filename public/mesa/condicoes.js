@@ -64,7 +64,7 @@ function poeC(c,k,o={}){if(!c||!COND[k])return;const L=c.cond??=[],v=L.find(q=>q
 function tiraC(c,k,diz=false){if(!guardaC(c,k))return false;c.cond=c.cond.filter(q=>q.k!==k);if(diz)avisa(`${c.nome} não está mais ${nC(k).toLowerCase()}.`,2200);girou=true;save();return true}
 /* m: 'i' no começo do turno, 'f' no fim */
 function contaC(id,m){for(const c of S.chars){if(!c.cond?.length)continue;const n=c.cond.length;c.cond=c.cond.filter(q=>{if(!q.t||q.q!==id||!!q.i!==(m==='i'))return true;q.t--;return q.t>0});if(c.cond.length!==n){girou=true;sujoM=true}}}
-const fimCena=c=>{delete c.esc;if(c.cond)c.cond=c.cond.filter(q=>xC(q.k).dura);for(const a of c.atk||[])delete a.chao};
+const fimCena=c=>{delete c.esc;if(c.cond)c.cond=c.cond.filter(q=>xC(q.k).dura);for(const a of c.atk||[]){delete a.chao;delete a.vaz}};
 /* agarrão só dura com os dois lado a lado, e fora do combate o relógio conta os turnos */
 function vigiaC(){if(rede==='jogador')return;let m=false;const n=Date.now();for(const c of S.chars){for(const q of [...c.cond||[]]){if(q.k==='agarrado'&&q.d){const a=tk(q.d),b=tk(c.id),k=ch(q.d);if(!b)continue;if(!a||!k||!vivo(a)||paradoC(k)||!a._w&&!b._w&&distA(a,b)>1){tiraC(c,'agarrado');m=true}}else if(q.t&&!S.order.length){q.z??=n;if(n-q.z>q.t*7000){c.cond=c.cond.filter(p=>p!==q);girou=m=true}}else delete q.z}}
   const z=sc().zonas;if(z?.length&&!S.order.length){const f=z.filter(q=>{q.z??=n;return n-q.z<q.n*7000});if(f.length!==z.length){sc().zonas=f;girou=m=true}}if(m){save();ui()}}
