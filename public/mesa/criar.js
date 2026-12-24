@@ -65,7 +65,7 @@ function telaCria(topo){const e=$('cria');if(!cr)return;const L=passosDe(cr);if(
 const alterna=(L,v,mx=99)=>L.includes(v)?L.filter(q=>q!==v):L.length<mx?[...L,v]:L;
 $('cria').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b||!cr)return;const k=b.dataset.c,v=b.dataset.v,L=passosDe(cr),i=L.indexOf(cr.p);let topo=false;
   if(k==='sai')return saiCria();if(k==='envia'){fotoPara='cria';return $('ffoto').click()}if(k==='volta'){cr.p=L[Math.max(0,i-1)];topo=true}if(k==='vai'){cr.p=+v;topo=true}
-  if(k==='segue'){if(falta(cr,cr.p)){crErro=true;toc(.4,240)}else{cr.p=L[i+1];topo=true}}
+  if(k==='segue'){if(falta(cr,cr.p)){crErro=true;AUD.toca('nega')}else{cr.p=L[i+1];topo=true}}
   if(k==='ajuda'){completa(cr);cr.p=7;topo=true}if(k==='pronto')return entregaCr();
   if(k==='foto'||k==='kind'||k==='cor'||k==='origem'||k==='tr'||k==='a'||k==='b')cr[k]=v;if(k==='classe'){if(cr.classe!==v){cr.classe=v;cr.prt=[]}}
   if(k==='foto'&&['renata','teo','iara'].includes(v))cr.kind=v;if(k==='base'){cr.at={...CLASSES[v].at};if(cr.nex>=20&&pontos(cr)>0)dizer('Sobrou um ponto do NEX 20%.',2400)}
