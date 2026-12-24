@@ -4,5 +4,5 @@ OpenGameArt.org: 54 Casino sound effects (Kenney), 2 dice roll (29 throws), 100 
 75 CC0 breaking / falling / hit SFX, 20 Sword Sound Effects, Different steps on wood, stone, leaves, gravel and mud, Gunshots,
 Punch, 3 Melee sounds, 8 wet squish, slurp impacts, Deep Bone Crack/Break SFX, Door Open, Door Close Set, Ghost breath,
 Ghost Monster Voice Moaning & Growling, Monster Sound Effects Pack, Cure Magic, Magic Spell SFX, Heartbeat sounds,
-Electricity Game Sound Pack, 4 Atmospheric ghostly loops.
-SFXMint CC0 Sound Effects (gerados por IA): portas, impactos, tambor, sino, noite e tensão.
+202 More Sound Effects (telefone), Electricity Game Sound Pack, 4 Atmospheric ghostly loops.
+SFXMint CC0 Sound Effects (gerados por IA): portas, batidas, passos, impactos, vidro, grito, rugido, metal, rádio, vento, tambor, sino, noite e tensão.
