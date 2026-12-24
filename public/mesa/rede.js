@@ -3,7 +3,7 @@
      mesa/*   o que é de todos    vista/<id>  o que aquele jogador vê    mestre/*  a mesa inteira, com criaturas e segredos
    Cada jogador pede as ações na própria presença (fila numerada); o mestre confere, rola e devolve o número feito. */
 const LISTA={atk:()=>({n:'Novo ataque',p:'Luta',d:'1d6',m:20,x:2,r:1}),hab:()=>({n:'Nova habilidade',c:0,d:''}),rit:()=>({n:'Novo ritual',el:'Sangue',ci:1,t:'dano',d:'2d6',res:'Fortitude',r:6,ds:''}),inv:()=>({n:'Novo item',e:1,q:1})};
-const PODE=/^(nome|kind|cor|classe|trilha|origem|nex|prot|apv|asan|ape|ap|pers|hist|desl|at\.(AGI|FOR|INT|PRE|VIG)|per\.[A-Za-zÀ-ú]{3,16}\.[to]|(atk|hab|rit|inv)\.\d{1,2}\.(n|p|d|m|x|r|c|el|ci|t|res|ds|e|q))$/,AGENTES=['renata','teo','iara','civil'];
+const PODE=/^(nome|kind|cor|classe|trilha|origem|nex|prot|apv|asan|ape|ap|pers|hist|desl|at\.(AGI|FOR|INT|PRE|VIG)|per\.[A-Za-zÀ-ú]{3,16}\.[to]|(atk|hab|rit|inv)\.\d{1,2}\.(n|p|d|m|x|r|c|el|ci|t|res|ds|e|q))$/,AGENTES=['renata','teo','iara','civil',...GALERIA];
 const custoPE=r=>[1,3,6,10][num(r.ci)-1]||1,fim=()=>{save();ui()},txt=(v,n)=>String(v??'').slice(0,n);
 
 /* ---------- o que se pode fazer na mesa: vale para o clique do mestre e para o pedido do jogador ---------- */
@@ -32,7 +32,7 @@ const OPS={
   novoA(a,de){if(de||S.chars.length>59)return;const n=novoAgente();mut(()=>S.chars.push(n));fic=n.id;ui()},
   criar({cr},de){if(S.chars.length>59)return recusa('A mesa já tem fichas demais.');const n=montaAgente(cr);if(typeof n==='string')return recusa(n);mut(()=>S.chars.push(n));if(de){(S.apel??={})[de]=quem(de);dar(de,n.id)}OPS.mesa({c:n.id},de);if(!de){fic=sel=n.id;centrar(n.id)}ui();return n.id},
   /* retrato: um da galeria, ou uma foto enviada já pequena */
-  foto({c,d}){const k=ch(c);if(!k||typeof d!=='string')return;if(!d||FOTOS.some(f=>f.id===d))k.foto=d;else if(d.length<34000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(d)){FT[c]=d;k.foto='@';guardaFT()}else return;fim()},
+  foto({c,d}){const k=ch(c);if(!k||typeof d!=='string')return;if(!d||FOTOS.some(f=>f.id===d)){k.foto=d;if(k.pc&&AGENTES.includes(d))k.kind=d}else if(d.length<34000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(d)){FT[c]=d;k.foto='@';guardaFT()}else return;fim()},
   nota(a,de){const o=S.notas.find(n=>n.id===a.id);if(de&&(o?.s||S.notas.length>199))return;const n={por:o?.por||(de?quem(de):''),t:txt(a.t,120),g:txt(a.g,20),b:txt(a.b,6000),s:de?false:!!a.s},eu_=de&&S.chars.find(c=>S.donos?.[c.id]===de)?.id;if(de&&o?.pr&&o.pr!==eu_)return;if(de)n.pr=a.pr?eu_||'':'';mut(()=>o?Object.assign(o,n):S.notas.unshift({id:uid(),...n}));ui()},
   rnota({id},de){mut(()=>S.notas=S.notas.filter(n=>n.id!==id||de&&(n.s||n.pr&&S.donos?.[n.pr]!==de)));ui()},
   tra({c,p}){if(!/^#[0-9a-f]{6}$/.test(c)||!Array.isArray(p))return;p=p.slice(0,400).map(a=>[+a?.[0]||0,+a?.[1]||0]);mut(()=>{const L=sc().tra;L.push({c,p});let n=L.reduce((s,t)=>s+t.p.length,0);while(n>7000)n-=L.shift().p.length});ferr()},

@@ -213,3 +213,6 @@ label{display:block;font-size:14px;color:var(--soft)}label>input,label>select,la
 
 /* o carimbo fica numa faixa livre, sem cobrir o que está escrito */
 .d-ordem:has(.car) .folha{padding-bottom:104px}.d-ordem .car{bottom:34px}
+
+/* segundo puxador, em cima: o de baixo pode ficar atrás da barra de ações */
+.alc.alto{top:0;bottom:auto;cursor:nesw-resize}.alc.alto::after{bottom:auto;top:18%;border-width:calc(3px*var(--iv,1)) calc(3px*var(--iv,1)) 0 0}

@@ -1,9 +1,9 @@
 'use strict';
 /* Criação de agente, passo a passo, na ordem do livro: conceito, atributos, origem, classe, perícias, rituais, equipamento. */
-const MINIS=[['civil','Agente de capa'],['renata','Jaqueta de couro'],['teo','Moletom e fone'],['iara','Sobretudo']],PASSOS=['Conceito','Atributos','Origem','Classe','Perícias','Rituais','Equipamento','Revisão'];
+const MINIS=[['civil','Agente de capa'],['renata','Jaqueta de couro'],['teo','Moletom e fone'],['iara','Sobretudo'],...GALERIA.map(k=>[k,PECAS[k].n])],PASSOS=['Conceito','Atributos','Origem','Classe','Perícias','Rituais','Equipamento','Revisão'];
 
 /* ---------- regras da criação: valem no navegador de quem cria e, de novo, no do mestre ---------- */
-const novoCr=()=>({p:0,nome:'',foto:'g05',kind:'civil',cor:CORES[5],nex:5,at:{AGI:1,FOR:1,INT:1,PRE:1,VIG:1},origem:'',classe:'',tr:'',a:'',b:'',per:[],prt:[],rit:[],arm:[],it:[],ap:'',pers:'',hist:''});
+const novoCr=()=>({p:0,nome:'',foto:'g05',kind:'g05',cor:CORES[5],nex:5,at:{AGI:1,FOR:1,INT:1,PRE:1,VIG:1},origem:'',classe:'',tr:'',a:'',b:'',per:[],prt:[],rit:[],arm:[],it:[],ap:'',pers:'',hist:''});
 const origem=c=>ORIGENS.find(o=>o.n===c.origem),pontos=c=>9+(c.nex>=20?1:0)-Object.values(c.at).reduce((a,b)=>a+b,0);
 /* o que já vem treinado e quantas a pessoa ainda escolhe; perícia repetida vira uma escolha a mais */
 function treinos(c){const o=origem(c),fx=[...(o?.p||[])];let liv=o?.n==='Amnésico'?2:0;const mais=n=>{if(!n)return;fx.includes(n)?liv++:fx.push(n)};if(c.classe==='Combatente'){mais(c.a);mais(c.b);liv+=1+c.at.INT}if(c.classe==='Especialista')liv+=7+c.at.INT;if(c.classe==='Ocultista'){mais('Ocultismo');mais('Vontade');liv+=3+c.at.INT}return{fx,liv:Math.min(liv,PER.length-fx.length)}}
@@ -68,7 +68,7 @@ $('cria').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if
   if(k==='segue'){if(falta(cr,cr.p)){crErro=true;AUD.toca('nega')}else{cr.p=L[i+1];topo=true}}
   if(k==='ajuda'){completa(cr);cr.p=7;topo=true}if(k==='pronto')return entregaCr();
   if(k==='foto'||k==='kind'||k==='cor'||k==='origem'||k==='tr'||k==='a'||k==='b')cr[k]=v;if(k==='classe'){if(cr.classe!==v){cr.classe=v;cr.prt=[]}}
-  if(k==='foto'&&['renata','teo','iara'].includes(v))cr.kind=v;if(k==='base'){cr.at={...CLASSES[v].at};if(cr.nex>=20&&pontos(cr)>0)dizer('Sobrou um ponto do NEX 20%.',2400)}
+  if(k==='foto'&&AGENTES.includes(v))cr.kind=v;if(k==='base'){cr.at={...CLASSES[v].at};if(cr.nex>=20&&pontos(cr)>0)dizer('Sobrou um ponto do NEX 20%.',2400)}
   if(k==='at'){const a=v.slice(0,3);cr.at[a]+=v[3]==='+'?1:-1}if(k==='per')cr.per=alterna(cr.per,v,treinos(cr).liv);if(k==='prt')cr.prt=alterna(cr.prt,v,2);if(k==='rit')cr.rit=alterna(cr.rit,v,qRit(cr));if(k==='it')cr.it=alterna(cr.it,v);
   if(k==='arm'){const tinha=cr.arm.includes(v);cr.arm=alterna(cr.arm,v,4);const mu=ITENS.find(q=>q.n===MUNI[v]);if(!tinha&&mu&&cr.arm.includes(v)&&!cr.it.includes(mu.n)&&(!mu.k||catCr(cr)<catMx(cr)))cr.it.push(mu.n);if(tinha&&mu&&!cr.arm.some(q=>MUNI[q]===mu.n))cr.it=cr.it.filter(q=>q!==mu.n)}
   arruma(cr);telaCria(topo);if(!topo)$('cria').querySelector(`[data-c="${k}"][data-v="${CSS.escape(v||'')}"]`)?.focus({preventScroll:true})});
