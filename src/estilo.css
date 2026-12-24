@@ -48,15 +48,6 @@ article{isolation:isolate;position:absolute;inset:0;display:flex;flex-direction:
 .txt{display:flex;flex-direction:column;justify-content:start;gap:16px;font-size:clamp(18px,1.45vw,22px);line-height:1.5}
 .oque{font-size:clamp(24px,2.35vw,38px);line-height:1.16;font-weight:600;letter-spacing:-.012em;text-wrap:balance}.txt .acts{margin-top:auto}
 .tech{font-weight:650}
-.body figure.agenda{background:var(--tinta);color:var(--osso);display:flex;flex-direction:column;padding:clamp(12px,1.6vw,24px);gap:14px}
-.grade{flex:1;min-height:0;display:grid;grid-template:auto repeat(4,minmax(0,1fr))/2.4em repeat(3,minmax(0,1fr));gap:5px;font-size:14px}
-.grade b{font:700 clamp(16px,1.4vw,20px)/1.2 var(--t);font-stretch:72%;padding-bottom:4px}
-.grade i{font-style:normal;grid-column:1}.grade i:first-child{grid-row:1}
-.grade s,.grade em{text-decoration:none;font-style:normal;border-radius:3px;padding:6px 9px;overflow:hidden;font-weight:600;line-height:1.2}
-.grade s{background:var(--violeta);color:var(--tinta)}
-.grade em{background:var(--osso);color:var(--tinta);transform:translate(3%,66%) rotate(-3deg);z-index:1;animation:bate 3.2s var(--mola) 2}
-@keyframes bate{0%{transform:translate(70%,-90%) rotate(6deg)}35%,55%{transform:translate(0,46%) rotate(0)}75%,100%{transform:translate(3%,66%) rotate(-3deg)}}
-.fluxo{display:flex;gap:5px;font-size:14px;font-weight:600}.fluxo span{flex:1;padding:8px 10px 8px 18px;background:#2b2145;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%)}
 
 .wall{padding-block:clamp(60px,12vh,140px)}
 .wall a{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,56px);align-items:center;text-decoration:none;padding-block:clamp(22px,4vh,44px);border-top:1px solid #f4efff40;transition:color .25s}
@@ -130,9 +121,8 @@ footer a{display:inline-flex;min-height:44px;align-items:center}
   .bar{font-size:14px}.bar nav a{padding:0 9px}.bar nav a::after{left:9px;right:9px}.bar>a{padding:0 11px}
   article{padding-top:70px}.top{font-size:15px}
   .body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:16px}
-  .body figure:not(.agenda,.mesa){max-height:70vw}
+  .body figure:not(.mesa){max-height:70vw}
   .txt{gap:9px;font-size:16px;line-height:1.4}.oque{font-size:21px}
-  .grade,.fluxo{font-size:13px}.grade s,.grade em{padding:4px 6px}.fluxo span{padding:6px 8px 6px 15px;line-height:1.2}
   .steps,.agora,.tec dl>div{grid-template-columns:minmax(0,1fr)}.larga{display:none}.estreita{display:block}.til{padding-top:4vh}
   .toca p{display:none}
   .lab{--ctl:216px}.ctl{font-size:16px}.ctl p{flex-basis:100%}.ctl .btn{padding:0 11px;font-size:15px;font-stretch:84%}.ctl .acts{gap:7px}
