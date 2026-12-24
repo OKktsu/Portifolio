@@ -53,47 +53,39 @@
             <div class="toca"><button class="btn" id="tocar">Tocar</button><button class="btn line" id="telas">Ver telas</button><p id="som" role="status">Ouça e desligue um instrumento.</p></div>
             <figcaption>Trecho de <a href="https://www.silvermansound.com" target="_blank" rel="noreferrer">“La”, Shane Ivers</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noreferrer">CC BY 4.0</a>, separado</figcaption>
           </figure>
-          <div class="txt"><p class="oque">Você joga uma música e recebe cada instrumento em um canal.</p><p>Mesa de som no navegador que separa uma música em voz, bateria, baixo, guitarras e piano com IA. Uma API em FastAPI coloca cada envio em fila, e um worker na GPU faz a separação.</p><p class="tech">Python, FastAPI, PyTorch, Demucs</p><div class="acts"><a class="btn" href="https://okktsu.github.io/separador-de-instrumentos/" target="_blank" rel="noreferrer">Abrir a mesa</a><a class="btn line" href="https://github.com/OKktsu/separador-de-instrumentos" target="_blank" rel="noreferrer">Ver código</a></div></div>
+          <div class="txt"><p class="oque">Você joga uma música e recebe cada instrumento em um canal.</p><p>Mesa de som no navegador que separa uma música em voz, bateria, baixo, guitarras e piano com IA. Uma API em FastAPI coloca cada envio em fila, e um worker na GPU faz a separação.</p><p class="tech">Python, FastAPI, PyTorch, Demucs</p><div class="acts"><a class="btn" href="./projeto/separador.html" target="_blank">Conhecer o projeto</a><a class="btn line" href="https://okktsu.github.io/separador-de-instrumentos/" target="_blank" rel="noreferrer">Abrir a mesa</a></div></div>
         </div>
       </article>
       <article class="night">
         <div class="top"><span>Comunicação em tempo real</span><span>Demo e código</span></div>
         <h3><span class="vh">Mensagens</span><span class="k" data-k="MENSAGENS" data-vh=".17" data-pin></span></h3>
         <div class="body">
-          <figure><img src="./projetos/mensagens.webp" width="1140" height="627" alt="Tela do Mensagens com lista de conversas à esquerda e um chat aberto"></figure>
-          <div class="txt"><p class="oque">Mensagens diretas, grupos e chamadas.</p><p>Separei a API em rotas, controllers e serviços, com eventos via Socket.IO e chamadas via WebRTC.</p><p class="tech">React, Node.js, PostgreSQL, WebRTC</p><div class="acts"><a class="btn" href="https://frontend-beta-kohl-59.vercel.app/" target="_blank" rel="noreferrer">Abrir projeto</a><a class="btn line" href="https://github.com/OKktsu/Mensagens" target="_blank" rel="noreferrer">Ver código</a></div></div>
+          <figure><a href="./projeto/mensagens.html" target="_blank" tabindex="-1" aria-hidden="true"><img src="./projetos/mensagens.webp" width="1600" height="1000" alt=""></a></figure>
+          <div class="txt"><p class="oque">Mensagens diretas, grupos e chamadas.</p><p>Separei a API em rotas, controllers e serviços, com eventos via Socket.IO e chamadas via WebRTC.</p><p class="tech">React, Node.js, PostgreSQL, WebRTC</p><div class="acts"><a class="btn" href="./projeto/mensagens.html" target="_blank">Conhecer o projeto</a><a class="btn line" href="https://frontend-beta-kohl-59.vercel.app/" target="_blank" rel="noreferrer">Abrir demo</a></div></div>
         </div>
       </article>
       <article class="paper">
-        <div class="top"><span>Arquitetura e testes</span><span>Repositório</span></div>
+        <div class="top"><span>Arquitetura e testes</span><span>Demo e código</span></div>
         <h3><span class="vh">AgendaPro</span><span class="k" data-k="AGENDAPRO" data-vh=".17" data-pin></span></h3>
         <div class="body">
-          <figure class="agenda" role="img" aria-label="Ilustração: agendas de três empresas isoladas; uma segunda reserva às 10h na Empresa B é recusada e o lembrete da reserva válida segue para a fila">
-            <div class="grade" aria-hidden="true">
-              <i></i><b>Empresa A</b><b>Empresa B</b><b>Empresa C</b>
-              <i>9h</i><i>10h</i><i>11h</i><i>12h</i>
-              <s style="grid-area:2/2/4/3">Reservado</s><s style="grid-area:3/3/5/4">Reservado</s><s style="grid-area:4/4/5/5">Reservado</s><s style="grid-area:5/2/6/3">Reservado</s><s style="grid-area:2/4/3/5">Reservado</s>
-              <em style="grid-area:3/3/4/4">10h ocupado</em>
-            </div>
-            <div class="fluxo" aria-hidden="true"><span>Reserva na API</span><span>Transação no PostgreSQL</span><span>Lembrete na fila</span></div>
-          </figure>
-          <div class="txt"><p class="oque">Plataforma de reservas que isola os dados por empresa.</p><p>Evita horários sobrepostos e processa lembretes em fila. Os testes de integração usam PostgreSQL e Redis reais.</p><p class="tech">React, Fastify, PostgreSQL, Redis</p><div class="acts"><a class="btn" href="https://agendapro-sandy-two.vercel.app/" target="_blank" rel="noreferrer">Abrir projeto</a><a class="btn line" href="https://github.com/OKktsu/AgendaPro" target="_blank" rel="noreferrer">Ver código</a></div></div>
+          <figure><a href="./projeto/agendapro.html" target="_blank" tabindex="-1" aria-hidden="true"><img src="./projetos/agenda.webp" width="1600" height="1000" alt=""></a></figure>
+          <div class="txt"><p class="oque">Plataforma de reservas que isola os dados por empresa.</p><p>Evita horários sobrepostos e processa lembretes em fila. Os testes de integração usam PostgreSQL e Redis reais.</p><p class="tech">React, Fastify, PostgreSQL, Redis</p><div class="acts"><a class="btn" href="./projeto/agendapro.html" target="_blank">Conhecer o projeto</a><a class="btn line" href="https://agendapro-sandy-two.vercel.app/" target="_blank" rel="noreferrer">Abrir demo</a></div></div>
         </div>
       </article>
       <article class="night">
-        <div class="top"><span>Produto full stack</span><span>Demo</span></div>
+        <div class="top"><span>Produto full stack</span><span>Demo e código</span></div>
         <h3><span class="vh">MenuBuilder</span><span class="k" data-k="MENUBUILDER" data-vh=".17" data-pin></span></h3>
         <div class="body">
-          <figure><img src="./projetos/menu.webp" width="1600" height="782" alt="Tela de entrada do MenuBuilder ao lado de um cardápio com QR Code"></figure>
-          <div class="txt"><p class="oque">Cardápios digitais via QR Code.</p><p>Um painel permite que os restaurantes atualizem o menu sem depender de uma nova publicação.</p><p class="tech">Angular, TypeScript, C#, .NET</p><div class="acts"><a class="btn" href="https://menu-builder-front.vercel.app/login" target="_blank" rel="noreferrer">Abrir projeto</a></div></div>
+          <figure><a href="./projeto/menubuilder.html" target="_blank" tabindex="-1" aria-hidden="true"><img src="./projetos/menu.webp" width="1600" height="1000" alt=""></a></figure>
+          <div class="txt"><p class="oque">Cardápios digitais via QR Code.</p><p>Um painel permite que os restaurantes atualizem o menu sem depender de uma nova publicação.</p><p class="tech">Angular, TypeScript, C#, .NET</p><div class="acts"><a class="btn" href="./projeto/menubuilder.html" target="_blank">Conhecer o projeto</a><a class="btn line" href="https://menu-builder-front.vercel.app/login" target="_blank" rel="noreferrer">Abrir demo</a></div></div>
         </div>
       </article>
     </div>
   </div>
   <div class="night pad wall">
-    <a href="https://infraprojeto.netlify.app/login" target="_blank" rel="noreferrer"><span class="nome"><span class="vh">Projeto Infra.</span><span class="k" data-k="PROJETO INFRA" data-vh=".2"></span><span class="meta"><span>Aplicação web</span><span>Abrir demo</span></span></span><span class="foto"><img src="./projetos/infra.webp" width="1600" height="794" loading="lazy" alt=""></span></a>
-    <a href="https://okktsu.github.io/Sidebar/" target="_blank" rel="noreferrer"><span class="nome"><span class="vh">Sidebar.</span><span class="k" data-k="SIDEBAR" data-vh=".2"></span><span class="meta"><span>Interface web</span><span>Abrir demo</span></span></span><span class="foto"><img src="./img/sidebar.webp" width="1600" height="758" loading="lazy" alt=""></span></a>
-    <a href="https://okktsu.github.io/Projeto_NetflixLogin/" target="_blank" rel="noreferrer"><span class="nome"><span class="vh">Netflix Login Clone.</span><span class="k" data-k="NETFLIX LOGIN" data-vh=".2"></span><span class="meta"><span>Clone, estudo de interface</span><span>Abrir demo</span></span></span><span class="foto"><img src="./img/projeto-netflix.webp" width="1600" height="782" loading="lazy" alt=""></span></a>
+    <a href="./projeto/infra.html" target="_blank"><span class="nome"><span class="vh">Projeto Infra.</span><span class="k" data-k="PROJETO INFRA" data-vh=".2"></span><span class="meta"><span>Aplicação web</span><span>Conhecer o projeto</span></span></span><span class="foto"><img src="./projetos/infra.webp" width="1600" height="1000" loading="lazy" alt=""></span></a>
+    <a href="./projeto/sidebar.html" target="_blank"><span class="nome"><span class="vh">Sidebar.</span><span class="k" data-k="SIDEBAR" data-vh=".2"></span><span class="meta"><span>Interface web</span><span>Conhecer o projeto</span></span></span><span class="foto"><img src="./projetos/sidebar.webp" width="1600" height="1000" loading="lazy" alt=""></span></a>
+    <a href="./projeto/netflix.html" target="_blank"><span class="nome"><span class="vh">Netflix Login Clone.</span><span class="k" data-k="NETFLIX LOGIN" data-vh=".2"></span><span class="meta"><span>Clone, estudo de interface</span><span>Conhecer o projeto</span></span></span><span class="foto"><img src="./projetos/netflix.webp" width="1600" height="1000" loading="lazy" alt=""></span></a>
   </div>
 </section>
 
