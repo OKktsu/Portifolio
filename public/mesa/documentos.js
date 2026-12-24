@@ -1,7 +1,7 @@
 'use strict';
 /* Documentos: papéis que o mestre escreve, põe na mesa ao lado do mapa e entrega.
    S.docs: {id, m modelo, f campos, car carimbo, uso (limpo, velho, sangue, fogo), im foto, vis já mostrado, dono agente que ficou com ele, mesa {x,y,w,r} onde está, em casas}
-   Segredos: o que ainda não foi mostrado nunca sai do navegador do mestre, e o que tem dono só vai para o dono. */
+   Cada papel é um só: está com o mestre, na mesa (todos leem) ou com um agente. O que está com o mestre nunca sai do navegador dele, e o que tem dono só vai para o dono, que não tem como passar adiante. */
 const E_=(k,cl='',tag='div')=>({k,cl,tag});
 const MODELOS={
  ordem:{n:'Dossiê da Ordem',tit:'caso',foto:1,C:{caso:'Nome do caso',num:'000/00',agente:'Agente responsável',local:'Lugar',corpo:'Escreva aqui o relatório.',obs:'Observações'},
@@ -39,23 +39,22 @@ const LD=460;function mostraP(e,d,w,ed){e.innerHTML=papel(d,ed);const p=e.firstE
 /* ---------- quem vê o quê ---------- */
 const docs=()=>S.docs||[],doc=id=>docs().find(d=>d.id===id),nomeA=c=>ch(c)?.nome?.split(' ')[0]||'alguém';
 const limpoD=d=>{const f={};for(const k in d.f)f[k]=String(d.f[k]).replace(/\[\[([\s\S]*?)\]\]/g,(q,t)=>'█'.repeat(Math.min(40,Math.max(3,t.length))));return{id:d.id,m:d.m,f,car:d.car||'',uso:d.uso||'',im:d.im||'',imr:d.imr||'',vis:1,dono:d.dono||'',mesa:d.mesa||null}};
-const docsP=()=>(docs().forEach(d=>d.vis&&d.im&&!d.imr&&IMG.sobe(d)),{l:docs().filter(d=>d.vis&&!d.dono).map(limpoD),de:docs().filter(d=>d.vis&&d.dono&&!d.sec).map(d=>({id:d.id,m:d.m,t:titDoc(d),dono:d.dono}))}),docsDe=c=>docs().filter(d=>d.dono===c).map(limpoD);
+const docsP=()=>(docs().forEach(d=>d.vis&&d.im&&!d.imr&&IMG.sobe(d)),{l:docs().filter(d=>d.mesa&&!d.dono).map(limpoD)}),docsDe=c=>docs().filter(d=>d.dono===c).map(limpoD);
 /* no jogador: junta os da mesa com os dele, sem deixar um papel que ele está arrastando pular de volta */
 const mexendo={};let lidos=new Set(),esperaD='',esperaT=0;try{lidos=new Set(JSON.parse(localStorage.getItem(KEY_D()))||[])}catch(e){}
 function KEY_D(){return'mesa-ordem-lidos'+(window.SALA?'-'+SALA.cod:'')}const leu=id=>{if(lidos.has(id))return;lidos.add(id);try{localStorage.setItem(KEY_D(),JSON.stringify([...lidos].slice(-300)))}catch(e){}};
-function docsJ(){const ok=d=>d&&typeof d.id==='string'&&/^[\w-]{1,40}$/.test(d.id)&&MODELOS[d.m]&&d.f&&typeof d.f==='object',L=[...(D.docs?.l||[]),...(D.vista?.docs||[])].filter(ok).map(d=>JSON.parse(JSON.stringify(d))),T=new Set(L.map(d=>d.id));for(const d of L){const q=mexendo[d.id];if(q&&d.mesa){if(q.ate>performance.now())d.mesa=q.m;else delete mexendo[d.id]}}
-  for(const o of D.docs?.de||[])if(o&&typeof o.id==='string'&&/^[\w-]{1,40}$/.test(o.id)&&MODELOS[o.m]&&!T.has(o.id))L.push({id:o.id,m:o.m,f:{},t:txt(o.t,60),dono:o.dono,so:1,vis:1});return L}
-const novos=()=>rede==='jogador'?docs().filter(d=>!d.so&&!lidos.has(d.id)).length:0;
+function docsJ(){const ok=d=>d&&typeof d.id==='string'&&/^[\w-]{1,40}$/.test(d.id)&&MODELOS[d.m]&&d.f&&typeof d.f==='object',L=[...(D.docs?.l||[]),...(D.vista?.docs||[])].filter(ok).map(d=>JSON.parse(JSON.stringify(d)));for(const d of L){const q=mexendo[d.id];if(q&&d.mesa){if(q.ate>performance.now())d.mesa=q.m;else delete mexendo[d.id]}}
+  return L}
+const novos=()=>rede==='jogador'?docs().filter(d=>!lidos.has(d.id)).length:0;
 const DOC_OPS={
   docm({id,x,y,w},de){const d=doc(id);if(!d?.mesa||de&&!d.vis)return;const n=v=>Math.round(num(v)*100)/100;d.mesa.x=Math.max(-16,Math.min(GW+16,n(x)));d.mesa.y=Math.max(-12,Math.min(GH+10,n(y)));d.mesa.w=Math.max(2,Math.min(22,n(w)||7));save();desenhaD()},
-  docp({id,c},de){const d=doc(id);if(!d||!ch(c)?.pc||de&&(!d.vis||d.dono))return de&&recusa('Alguém já pegou esse documento.');mut(()=>{d.dono=c;d.vis=1;d.mesa=null;delete d.sec});if(de)avisa(`${ch(c).nome} guarda ${titDoc(d)}.`,3000);ui();desenhaD()},
-  docl({id,c},de){const d=doc(id);if(!d||de&&d.dono!==c)return;poeMesa(d);avisa(`${ch(c).nome} põe ${titDoc(d)} na mesa.`,3000)},
-  docd({id,c,p},de){const d=doc(id);if(!d||!ch(p)?.pc||p===c||de&&d.dono!==c)return;mut(()=>{d.dono=p});const k=S.donos?.[p];if(k)fala('doc',{id,para:k});dizer(`${esc(ch(c)?.nome||'')} entrega ${esc(titDoc(d))} para ${esc(ch(p).nome)}.`,3000);ui();desenhaD()}};
+  docp({id,c},de){const d=doc(id);if(!d||!ch(c)?.pc||de&&(!d.mesa||d.dono||S.donos?.[c]!==de))return de&&recusa('Alguém já pegou esse documento.');mut(()=>{d.dono=c;d.vis=1;d.mesa=null});if(de)avisa(`${ch(c).nome} guarda ${titDoc(d)}.`,3000);ui();desenhaD()}};
+function entregaD(d,p){mut(()=>{d.dono=p;d.vis=1;d.mesa=null});const k=S.donos?.[p];if(k)fala('doc',{id:d.id,para:k});desenhaD()}
 /* acha um canto livre ao lado do mapa */
 function cantoD(w){const P=PLANTAS[tipoDe(S.cena,sc())],e=P?[...P.L.join('\n').split('\n')].reduce((m,l)=>{const i=l.search(/[^.]/),j=l.trimEnd().replace(/\.+$/,'').length;return i<0?m:[Math.min(m[0],i),Math.max(m[1],j)]},[GW,0]):[0,GW],oc=docs().filter(d=>d.mesa).map(d=>d.mesa),h=w*1.45,L=[];for(let c=0;c<3;c++)for(const y of [P?P.cam[1]-6:3,P?P.cam[1]+5:13])L.push([e[0]-(w+.6)*(c+1),y],[e[1]+.6+(w+.6)*c,y]);return L.find(([x,y])=>!oc.some(o=>x<o.x+o.w&&o.x<x+w&&y<o.y+o.w*1.45&&o.y<y+h))||L[0]}
-function poeMesa(d,abre=true){const w=d.m==='foto'||d.m==='bilhete'?5:6.5,[x,y]=cantoD(w);mut(()=>{d.vis=1;d.dono='';delete d.sec;d.mesa??={x,y,w,r:Math.round((semente(d.id)%60-30)/10*10)/10}});if(abre)fala('doc',{id:d.id});AUD.toca('carta');ui();desenhaD()}
+function poeMesa(d,abre=true){const w=d.m==='foto'||d.m==='bilhete'?5:6.5,[x,y]=cantoD(w);mut(()=>{d.vis=1;d.dono='';d.mesa??={x,y,w,r:Math.round((semente(d.id)%60-30)/10*10)/10}});if(abre)fala('doc',{id:d.id});AUD.toca('carta');ui();desenhaD()}
 const FALAS_D={doc:d=>{if(d.para&&d.para!==eu||typeof d.id!=='string')return;esperaD=d.id;esperaT=Date.now()+15000;chegouD()}};
-function chegouD(){if(!esperaD||rede!=='jogador')return;if(Date.now()>esperaT){esperaD='';return}const d=doc(esperaD);if(d&&!d.so){esperaD='';AUD.toca('carta');if(!$('cria').hidden||busy||girando)dizer(`<span>Documento novo: ${esc(titDoc(d))}</span>`,4000);else leitor(d.id)}}
+function chegouD(){if(!esperaD||rede!=='jogador')return;if(Date.now()>esperaT){esperaD='';return}const d=doc(esperaD);if(d){esperaD='';AUD.toca('carta');if(!$('cria').hidden||busy||girando)dizer(`<span>Documento novo: ${esc(titDoc(d))}</span>`,4000);else leitor(d.id)}}
 
 /* ---------- os papéis em cima da mesa ---------- */
 const cxD=()=>$('docs');let vD='';
@@ -74,14 +73,13 @@ function vaiD(d){if(!d?.mesa)return;const w=d.mesa.w,h=w*1.4;if(sm&&aba){aba='';
 
 /* ---------- abrir para ler e para escrever ---------- */
 let lt_=null;
-function leitor(id,ed=false){const d=doc(id);if(!d||d.so)return;leu(id);lt_={id,ed,z:lt_?.id===id?lt_.z:0};telaD()}
-const meuD=d=>rede==='jogador'?d.dono&&d.dono===minha()?.id:false;
+function leitor(id,ed=false){const d=doc(id);if(!d)return;leu(id);lt_={id,ed,z:lt_?.id===id?lt_.z:0};telaD()}
 function fechaD(){if(!lt_)return;guardaD();lt_=null;$('leitor').hidden=true;$('leitor').innerHTML='';desenhaD();if(aba==='notas')painel();ferr()}
-function telaD(){const e=$('leitor'),d=lt_&&doc(lt_.id);if(!d||d.so){lt_=null;e.hidden=true;return}const ed=lt_.ed&&rede!=='jogador',jog=rede==='jogador',mc=minha(),b=(k,t,c='')=>`<button class="b ${c}" data-ld="${k}">${t}</button>`,outros=S.chars.filter(c=>c.pc&&c.id!==(jog?mc?.id:d.dono)&&(!jog||S.donos?.[c.id])),passa_=outros.length?`<select data-lp aria-label="${jog?'Passar para':'Entregar para'}"><option value="">${jog?'Passar para…':'Entregar para…'}</option>${outros.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select>`:'';
-  const onde=d.dono?`Com ${esc(ch(d.dono)?.nome||'alguém')}`:d.mesa?'Na mesa':d.vis?'Já mostrado':'Só você vê';
+function telaD(){const e=$('leitor'),d=lt_&&doc(lt_.id);if(!d){lt_=null;e.hidden=true;return}const ed=lt_.ed&&rede!=='jogador',jog=rede==='jogador',mc=minha(),b=(k,t,c='')=>`<button class="b ${c}" data-ld="${k}">${t}</button>`,outros=jog?[]:S.chars.filter(c=>c.pc&&c.id!==d.dono),passa_=outros.length?`<select data-lp aria-label="Entregar para"><option value="">Entregar para…</option>${outros.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select>`:'';
+  const onde=d.dono?jog?'Com você':`Com ${esc(ch(d.dono)?.nome||'alguém')}`:d.mesa?'Na mesa, todos leem':'Só você vê';
   const ac=ed?`<select data-le="car" aria-label="Carimbo">${Object.entries(CARIMBOS).map(([k,n])=>`<option value="${k}" ${k===(d.car||'')?'selected':''}>${n}</option>`).join('')}</select><select data-le="uso" aria-label="Estado do papel">${Object.entries(USOS).map(([k,n])=>`<option value="${k}" ${k===(d.uso||'velho')?'selected':''}>${n}</option>`).join('')}</select>${MODELOS[d.m].foto?b('foto',d.im?'Trocar foto':'Pôr foto'):''}${b('tarja','Tarja preta')}${b('pronto','Pronto','r')}`
-   :jog?(meuD(d)?b('larga','Pôr na mesa','r')+passa_:d.mesa||!d.dono?(mc?b('pega','Pegar para mim','r'):''):'')+b('fecha','Fechar')
-   :(d.mesa?b('guarda','Tirar da mesa'):b('mesa','Pôr na mesa','r'))+b('escreve','Escrever')+passa_+(d.vis?b('esconde','Esconder deles','t'):'')+b('copia','Duplicar','t')+b('apaga',certo==='doc'+d.id?'Apagar mesmo?':'Apagar','t');
+   :jog?(d.mesa&&mc?b('pega','Pegar para mim','r'):'')+b('fecha','Fechar')
+   :(d.mesa?b('guarda','Tirar da mesa'):b('mesa','Pôr na mesa','r'))+b('escreve','Escrever')+passa_+(d.dono?b('esconde','Pegar de volta','t'):'')+b('copia','Duplicar','t')+b('apaga',certo==='doc'+d.id?'Apagar mesmo?':'Apagar','t');
   e.innerHTML=`<div class="lt"><b>${esc(titDoc(d))}</b><span>${onde}</span><div class="lz"><button class="ab" data-ld="menos" aria-label="Diminuir">−</button><button class="ab" data-ld="mais" aria-label="Aumentar">+</button><button class="ab" data-ld="fecha" aria-label="Fechar">×</button></div></div><div class="lm"><div class="lp"></div></div><div class="la">${ac}</div>`;e.hidden=false;
   const p=e.querySelector('.lp');mostraP(p,d,LD,ed);lt_.z||=Math.max(.5,Math.min(1.5,(W-28)/LD,sm?9:(H-190)/Math.max(420,p.offsetHeight||600)));if(ed)lt_.z=Math.max(lt_.z,Math.min(1.15,(W-28)/LD));p.firstElementChild.style.zoom=lt_.z}
 function guardaD(){const e=$('leitor'),d=lt_?.ed&&doc(lt_.id);if(!d||rede==='jogador')return;let mud=false;e.querySelectorAll('[data-dc]').forEach(q=>{const v=lerC(q);if(v!==(d.f[q.dataset.dc]||'')){if(!mud)mut(()=>{},'dc'+d.id);mud=true;d.f[q.dataset.dc]=v}});if(mud)save()}
@@ -91,12 +89,12 @@ function ligaL(){const e=$('leitor');e.addEventListener('click',ev=>{if(ev.targe
     if(k==='fecha')return fechaD();if(k==='mais'||k==='menos'){lt_.z=Math.max(.35,Math.min(3.2,lt_.z*(k==='mais'?1.2:1/1.2)));e.querySelector('.doc').style.zoom=lt_.z;return}
     if(k==='escreve'){lt_.ed=true;return telaD()}if(k==='pronto'){guardaD();lt_.ed=false;return telaD()}if(k==='foto'){guardaD();return $('fdoc').click()}
     if(k==='tarja'){const s=getSelection(),q=s.anchorNode?.parentElement?.closest?.('[data-dc]')||(s.anchorNode?.dataset?.dc?s.anchorNode:null);if(!q||s.isCollapsed||!e.contains(q))return dizer('Selecione no papel o trecho que vai ficar tapado.',3000);const t=s.toString().replace(/\[\[|\]\]/g,'');document.execCommand('insertText',false,`[[${t}]]`);guardaD();return}
-    if(k==='mesa'){fechaD();poeMesa(d);vaiD(d);return dizer(rede==='mestre'?'Está na mesa, e abriu na tela de todos.':'Está na mesa, ao lado do mapa.',3000)}if(k==='guarda'){mut(()=>d.mesa=null);desenhaD();ui();return telaD()}
-    if(k==='copia'){const n={...JSON.parse(JSON.stringify(d)),id:uid(),vis:0,dono:'',mesa:null};delete n.sec;mut(()=>S.docs.unshift(n));leitor(n.id,true);return dizer('Cópia pronta para escrever.',2200)}
+    if(k==='mesa'){fechaD();poeMesa(d);vaiD(d);return dizer(rede==='mestre'?'Está na mesa, e abriu na tela de todos.':'Está na mesa, ao lado do mapa.',3000)}if(k==='guarda'){mut(()=>{d.mesa=null;d.vis=0});desenhaD();ui();return telaD()}
+    if(k==='copia'){const n={...JSON.parse(JSON.stringify(d)),id:uid(),vis:0,dono:'',mesa:null};mut(()=>S.docs.unshift(n));leitor(n.id,true);return dizer('Cópia pronta para escrever.',2200)}
     if(k==='apaga'){if(certo!=='doc'+d.id){certo='doc'+d.id;return telaD()}certo='';lt_=null;e.hidden=true;mut(()=>S.docs=S.docs.filter(q=>q!==d));desenhaD();ui();return dizer('Documento apagado. Dá para desfazer.',2600)}
     if(k==='esconde'){mut(()=>{d.vis=0;d.dono='';d.mesa=null});desenhaD();ui();return telaD()}
-    if(k==='pega'){agir('docp',{id:d.id,c});fechaD();return dizer('Agora está com você, em Notas, Documentos.',3200)}if(k==='larga'){agir('docl',{id:d.id,c});return fechaD()}});
-  e.addEventListener('change',ev=>{const t=ev.target,d=lt_&&doc(lt_.id);if(!d)return;if(t.dataset.le){guardaD();mut(()=>d[t.dataset.le]=t.value);return telaD()}if('lp'in t.dataset&&t.value){const p=t.value;if(rede==='jogador'){agir('docd',{id:d.id,c:minha().id,p});fechaD();return dizer(`Entregue para ${esc(ch(p)?.nome||'')}.`,2600)}const sec=!d.vis||d.sec;mut(()=>{d.dono=p;d.vis=1;d.mesa=null;if(sec)d.sec=1;else delete d.sec});const k=S.donos?.[p];if(k)fala('doc',{id:d.id,para:k});desenhaD();ui();telaD();dizer(`Está com ${esc(ch(p).nome)}.${sec?' Só essa pessoa sabe.':''}`,3000)}});
+    if(k==='pega'){agir('docp',{id:d.id,c});fechaD();return dizer('Agora está com você, em Notas, Documentos.',3200)}});
+  e.addEventListener('change',ev=>{const t=ev.target,d=lt_&&doc(lt_.id);if(!d)return;if(t.dataset.le){guardaD();mut(()=>d[t.dataset.le]=t.value);return telaD()}if('lp'in t.dataset&&t.value){const p=t.value;if(rede==='jogador')return;entregaD(d,p);ui();telaD();dizer(`Está com ${esc(ch(p).nome)}. Só essa pessoa vê.`,3000)}});
   let gT;e.addEventListener('input',ev=>{if(!ev.target.closest('[data-dc]'))return;clearTimeout(gT);gT=setTimeout(guardaD,500)});e.addEventListener('paste',ev=>{if(!ev.target.closest('[data-dc]'))return;ev.preventDefault();document.execCommand('insertText',false,ev.clipboardData.getData('text/plain').slice(0,4000))});
   e.addEventListener('wheel',ev=>{if(!ev.ctrlKey)return;ev.preventDefault();lt_.z=Math.max(.35,Math.min(3.2,lt_.z*Math.exp(-ev.deltaY*.01)));e.querySelector('.doc').style.zoom=lt_.z},{passive:false});
   e.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape')fechaD()});
@@ -104,11 +102,11 @@ function ligaL(){const e=$('leitor');e.addEventListener('click',ev=>{if(ev.targe
 
 /* ---------- a lista, dentro de Notas ---------- */
 let secN='notas',escM=false;
-const cartaD=(d,st)=>`<button class="dc ${d.so?'so':''}" data-ver="${esc(d.id)}" ${d.so?'disabled':''}><span class="mp_" data-mp="${esc(d.id)}">${d.so?'':papel(d)}</span><b>${esc(d.so?d.t:titDoc(d))}</b><small>${st}</small></button>`;
+const cartaD=(d,st)=>`<button class="dc" data-ver="${esc(d.id)}"><span class="mp_" data-mp="${esc(d.id)}">${papel(d)}</span><b>${esc(titDoc(d))}</b><small>${st}</small></button>`;
 function abaDocs(){const jog=rede==='jogador',L=docs();if(escM&&!jog)return`<div class="row sp"><h2>Escolha o papel</h2><button class="b t" data-doc="volta">Voltar</button></div><div class="dcs">${Object.keys(MODELOS).map(m=>`<button class="dc" data-modelo="${m}"><span class="mp_">${papel({id:m,m,uso:'velho',f:EX_[m]||{}})}</span><b>${MODELOS[m].n}</b></button>`).join('')}</div>`;
   const g=(t,l,f)=>l.length?`<h3 class="gd">${t}</h3><div class="dcs">${l.map(d=>cartaD(d,f(d))).join('')}</div>`:'';
-  if(jog){const c=minha()?.id,nv=d=>lidos.has(d.id)?'':'Novo';return`<h2>Documentos</h2>${L.length?g('Com você',L.filter(d=>d.dono===c),nv)+g('Na mesa',L.filter(d=>!d.dono&&d.mesa),nv)+g('Já vistos',L.filter(d=>!d.dono&&!d.mesa),nv)+g('Com o grupo',L.filter(d=>d.dono&&d.dono!==c),d=>'Com '+esc(nomeA(d.dono))):'<p class="soft" style="margin-top:14px">Nenhum documento ainda. Os que o mestre mostrar ficam guardados aqui.</p>'}`}
-  return`<div class="row sp"><h2>Documentos</h2><button class="b r" data-doc="novo">Novo documento</button></div>${g('Na mesa',L.filter(d=>d.mesa),()=>'Todos veem')+g('Com os agentes',L.filter(d=>d.dono),d=>`Com ${esc(nomeA(d.dono))}${d.sec?', em segredo':''}`)+g('Já mostrados',L.filter(d=>d.vis&&!d.dono&&!d.mesa),()=>'Todos podem reler')+g('Guardados',L.filter(d=>!d.vis),()=>'Só você vê')||'<p class="soft" style="margin-top:14px">Escolha um papel, escreva nele e ponha na mesa.</p>'}`}
+  if(jog){const c=minha()?.id,nv=d=>lidos.has(d.id)?'':'Novo';return`<h2>Documentos</h2>${L.length?g('Com você',L.filter(d=>d.dono===c),nv)+g('Na mesa',L.filter(d=>!d.dono&&d.mesa),nv):'<p class="soft" style="margin-top:14px">Nenhum documento ainda. Os que o mestre entregar para você ficam guardados aqui.</p>'}`}
+  return`<div class="row sp"><h2>Documentos</h2><button class="b r" data-doc="novo">Novo documento</button></div>${g('Na mesa',L.filter(d=>d.mesa),()=>'Todos veem')+g('Com os agentes',L.filter(d=>d.dono),d=>`Com ${esc(nomeA(d.dono))}`)+g('Guardados',L.filter(d=>!d.dono&&!d.mesa),()=>'Só você vê')||'<p class="soft" style="margin-top:14px">Escolha um papel, escreva nele e entregue para alguém, ou ponha na mesa para todos.</p>'}`}
 const EX_={ordem:{caso:'Nome do caso',num:'000/00',agente:'Agente',local:'Lugar',corpo:'O que a equipe encontrou, em ordem.'},medica:{hosp:'Hospital',pac:'Paciente',corpo:'Evolução do paciente'},policia:{del:'Delegacia',num:'0000',nat:'Natureza do fato',corpo:'Relato da testemunha.'},carta:{data:'Lugar, data',para:'Minha querida,',corpo:'Se você está lendo isto, eu não consegui voltar.',ass:'Assinatura'},bilhete:{corpo:'não volte\npara casa'},diario:{data:'Terça-feira',corpo:'Ouvi de novo os passos no andar de cima.'},jornal:{jor:'O Diário',data:'Edição da manhã',man:'Manchete da notícia',sub:'Linha de apoio',corpo:'Texto da notícia em duas colunas, como nos jornais antigos.'},foto:{leg:'verão de 98'},ritual:{nome:'Nome do ritual',corpo:'O que ele pede, e o que ele cobra.'}};
 /* na lista: apagar e duplicar ficam no papel aberto só para o mestre */
 document.addEventListener('click',e=>{const b=e.target.closest('#pane [data-doc],#pane [data-modelo],#pane [data-ver],#pane [data-sec]');if(!b)return;const d=b.dataset;if(d.sec){secN=d.sec;escM=false;certo='';$('pane').scrollTop=0;return painel()}if(d.modelo)return novoDoc(d.modelo);if(d.ver)return leitor(d.ver);if(d.doc==='novo'){escM=true;$('pane').scrollTop=0;return painel()}if(d.doc==='volta'){escM=false;return painel()}});

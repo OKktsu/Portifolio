@@ -66,7 +66,7 @@ const REGRAS=[
  ['Presença perturbadora','Ao ver a criatura pela primeira vez na cena, faça Vontade. Se passar, sofre metade do dano mental. Agentes com NEX alto deixam de sentir as mais fracas.'],
  ['Interlúdio','Entre as cenas, cada agente faz até duas ações. Dormir recupera PV e PE iguais ao limite de PE por turno. Relaxar recupera o mesmo em sanidade. Lugar ruim rende metade, confortável rende o dobro e luxuoso rende o triplo.'],
  ['Investigação','O mestre abre a cena com um número de rodadas. Em cada uma, a pessoa procura pistas, ajuda alguém ou arrisca a própria sanidade para facilitar o teste.'],
- ['Quadro de investigação','Fica em Notas. Todo mundo escreve notas e folhas em branco, e prende o que já achou: fotos, documentos e rostos. Uma anotação do seu caderno também vai para lá, no botão Pôr no quadro. Puxe o alfinete de um papel até outro para ligar os dois com fio.']];
+ ['Quadro de investigação','Fica em Notas. Cada um tem o seu, e só o mestre também vê. Escreva notas e folhas em branco, e prenda as fotos e os documentos que o mestre entregou para você. Uma anotação sua também vai para lá, no botão Pôr no quadro. Puxe o alfinete de um papel até outro para ligar os dois com fio.']];
 
 /* ---------- bestiário: pontos de partida, para o mestre ajustar ---------- */
 const B=(id,nome,kind,el,vd,pv,def,at,per,atk,hist)=>({id:'b-'+id,pc:0,nome,kind,el,vd,pvm:pv,pv,def,at:Object.fromEntries(['AGI','FOR','INT','PRE','VIG'].map((a,i)=>[a,at[i]])),per:Object.fromEntries(Object.entries(per).map(([k,v])=>[k,T(v)])),atk,hist});

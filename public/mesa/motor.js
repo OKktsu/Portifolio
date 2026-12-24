@@ -21,7 +21,7 @@ function clinica(){const I=[mob('simbolo',22.5,4,0),mob('sangue',6,4.6,40),mob('
   mob('carro',13,18.5),mob('arvore',4,17.7),mob('arvore',23.6,17.9,70),mob('arvore',28.6,12.5,140),mob('arvore',28.5,3.5,220),mob('arvore',.7,9.4,20),mob('arvore',7,19.6,99)];
   return{tp:'clinica',n:PLANTAS.clinica.n,edges:{},doors:{...PLANTAS.clinica.po,'h,21,7':1,'h,22,7':1},itens:I,toks:[{c:'renata',x:12,y:8,f:1.45},{c:'teo',x:14,y:12,f:.6},{c:'iara',x:11,y:11,f:-1.25},{c:'p14',x:16,y:7,f:4.6},{c:'p09',x:5,y:4,f:2.4},{c:'cir',x:21,y:2,f:2.6}],tra:[],ex:'',amb:0}}
 const vazio=()=>({edges:{},doors:{},itens:[],toks:[],tra:[],ex:'',amb:.55});
-const novo=()=>({cena:'clinica',chars:PERSON(),sc:{clinica:clinica(),casa:MONTA.casa(),templo:MONTA.templo()},docs:DOCS0(),order:[],ini:{},best:[],v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1,v10:1,rea:{},turn:0,rod:1,notas:NOTAS(),log:[],auto:true,grade:true});
+const novo=()=>({cena:'clinica',chars:PERSON(),sc:{clinica:clinica(),casa:MONTA.casa(),templo:MONTA.templo()},docs:DOCS0(),order:[],ini:{},best:[],v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1,v10:1,v11:1,rea:{},turn:0,rod:1,notas:NOTAS(),log:[],auto:true,grade:true});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S?.chars?.length||!S.sc?.[S.cena])S=novo();
 /* mesas salvas antes de cada agente ter a própria visão */
 function migra(){S.best??=[];S.ini??={};if(!S.v3){for(const k in S.sc)S.sc[k].ex='';S.order=[];S.v3=1}if(!S.v4){S.v4=1;const g=S.chars.find(c=>c.id==='iara')?.inv?.find(i=>i.n==='Grimório');if(g)g.e=0}if(!S.v5){S.v5=1;for(const c of [...S.chars,...S.best])for(const a of c.atk||[])if(num(a.r)===12&&/pistola|rev[oó]lver/i.test(a.n))a.r=6;const t=S.chars.find(c=>c.id==='teo');if(t)t.prt??=['Tecnologia','Investigação']}
@@ -30,6 +30,8 @@ function migra(){S.best??=[];S.ini??={};if(!S.v3){for(const k in S.sc)S.sc[k].ex
   if(!S.v7){S.v7=1;const q=S.sc;for(const k of ['clinica','vazio','img'])if(q[k]){q[k].tp=k;q[k].n=nomeCena(k)}for(const k of ['vazio','img'])if(q[k]&&S.cena!==k&&!q[k].toks.length&&!q[k].itens.length&&!Object.keys(q[k].edges).length&&!(k==='img'&&(S.fundo||temImgV())))delete q[k];if(q.img&&S.fundo)q.img.imr=S.fundo;delete S.fundo;for(const k of ['casa','templo'])q[k]??=MONTA[k]()}S.docs??=DOCS0();if(!S.v8){S.v8=1;for(const c of S.chars)if(c.pc&&GALERIA.includes(c.foto)&&c.kind==='civil')c.kind=c.foto}
   /* rituais guardados antes de as condições valerem */
   /* antes, o poder de NEX 15% era um lembrete escrito na ficha */
+  /* nada passa de um jogador para outro: anotação de jogador volta a ser só dele, e papel fora da mesa e sem dono volta para o mestre */
+  if(!S.v11){S.v11=1;for(const n of S.notas||[])if(n.por&&!n.pr&&!n.s){const c=Object.keys(S.donos||{}).find(c=>S.apel?.[S.donos[c]]===n.por);if(c)n.pr=c;else n.s=true}for(const d of S.docs||[]){delete d.sec;if(d.vis&&!d.dono&&!d.mesa)d.vis=0}}
   if(!S.v10){S.v10=1;for(const c of S.chars){const h=c.hab?.find(h=>/^Poder de (combatente|especialista|ocultista)$/.test(h.n)&&/^Em NEX 15%/.test(h.d));if(h){c.hab=c.hab.filter(q=>q!==h);c.sobe=[[15,1]]}}}
   if(!S.v9){S.v9=1;for(const c of S.chars)for(const r of c.rit||[]){const q=RIT.find(q=>q.n===r.n);if(q){if(r.t==='outro'&&q.t==='efeito')r.t=q.t;for(const k of ['cd','cp'])if(q[k])r[k]??=[...q[k]]}}}}
 const temImgV=()=>{try{return!!localStorage.getItem(KEY+'-img')}catch(e){return false}};migra();
