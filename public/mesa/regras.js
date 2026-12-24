@@ -7,12 +7,15 @@ const TRE=[[0,'Destreinado'],[5,'Treinado'],[10,'Veterano'],[15,'Expert']];
 const CLS={Combatente:{pv:20,pvn:4,pe:2,san:12,sn:3},Especialista:{pv:16,pvn:3,pe:3,san:16,sn:4},Ocultista:{pv:12,pvn:2,pe:4,san:20,sn:5}};
 const ELE={Sangue:'#e0353a',Morte:'#a9a9b4',Conhecimento:'#e0b23c',Energia:'#a964f0',Medo:'#dff1ff'};
 const num=v=>{const n=parseInt(v,10);return isNaN(n)?0:n};
+/* o que os poderes somam em cada perícia */
+const temH=(c,n)=>c.pc&&(c.hab||[]).find(h=>h.n===n),nivel=c=>Math.max(1,Math.min(20,Math.ceil(num(c.nex)/5)));
+const bonP=(c,n)=>{if(!c.pc||!c.hab?.length)return 0;let b=0;if(['Fortitude','Reflexos','Vontade'].includes(n))b+=(temH(c,'Reflexos Defensivos')?2:0)+(temH(c,'Precognição')?2:0);if(n==='Fortitude'&&temH(c,'Sangue de Ferro')?.af)b+=5;if(n==='Percepção'&&temH(c,'Visão do Oculto'))b+=5;if(['Diplomacia','Intimidação','Intuição'].includes(n)&&temH(c,'Sensitivo'))b+=5;if(['Atletismo','Crime'].includes(n)&&temH(c,'Gatuno'))b+=5;return b};
 /* carga demais tira 5 das perícias marcadas com + */
-const perOf=(c,n)=>{const p=c.per[n]||{},q=PER.find(q=>q[0]===n),a=q[1],k=q[2].includes('+')&&c.pc&&!c.stub&&calc(c).sobre?5:0;return{n:num(c.at[a]),a,t:num(p.t),o:num(p.o),b:num(p.t)+num(p.o)-k}};
-function calc(c){if(!c.pc||c.stub)return{pv:num(c.pvm),san:0,pe:0,def:num(c.def),lim:0};
+const perOf=(c,n)=>{const p=c.per[n]||{},q=PER.find(q=>q[0]===n),a=q[1],k=q[2].includes('+')&&c.pc&&!c.stub&&calc(c).sobre?5:0;return{n:num(c.at[a])+penaD(todasC(c),n,a),a,t:num(p.t),o:num(p.o),b:num(p.t)+num(p.o)+bonP(c,n)-k}};
+function calc(c){if(!c.pc||c.stub)return{pv:num(c.pvm),san:0,pe:0,def:num(c.def)+penaF(todasC(c)),lim:0};
   const k=CLS[c.classe]||CLS.Combatente,l=Math.max(1,Math.min(20,Math.ceil(num(c.nex)/5))),V=num(c.at.VIG),P=num(c.at.PRE),r=perOf(c,'Reflexos'),f=perOf(c,'Fortitude');
   const fc=num(c.at.FOR)+(eTri(c,'Técnico')?num(c.at.INT):0),carga=(fc>0?fc*5:2)+num(c.acar),of=c.of?ORIGENS.find(o=>o.n===c.origem)?.ef||{}:{},sobre=(c.inv||[]).reduce((q,a)=>q+num(a.e)*(num(a.q)||1),0)>carga;
-  const d=10+num(c.at.AGI)+num(c.prot)+num(of.def)-(sobre?5:0);return{pv:Math.max(1,k.pv+V+(l-1)*(k.pvn+V)+num(c.apv)+num(of.pv)*l+(eTri(c,'Tropa de Choque')?l:0)),san:Math.max(1,(of.meia?Math.floor(k.san/2):k.san)+(l-1)*k.sn+num(c.asan)+num(of.san)*l),pe:k.pe+P+(l-1)*(k.pe+P)+num(c.ape)+(of.pe?Math.ceil(l/2):0),lim:l+num(of.lim),def:d,sobre,esq:r.t?d+r.b:0,blo:f.t?f.b+(eTri(c,'Tropa de Choque')?V:0):0,dt:10+l+P,carga}}
+  const d0=10+num(c.at.AGI)+num(c.prot)+num(of.def)-(sobre?5:0)+penaF(todasC(c))+(temH(c,'Reflexos Defensivos')?2:0)+(temH(c,'Precognição')?2:0)+(temH(c,'Tanque de Guerra')&&num(c.prot)>=10?2:0),pvM=Math.max(1,k.pv+V+(l-1)*(k.pvn+V)+num(c.apv)+num(of.pv)*l+(eTri(c,'Tropa de Choque')?l:0)+(temH(c,'Sangue de Ferro')?2*l:0)),d=d0+(temH(c,'Inquebrável')&&num(c.pv)>0&&num(c.pv)<=pvM/2?5:0),ap_=temH(c,'Potencial Aprimorado');return{pv:pvM,san:Math.max(1,(of.meia?Math.floor(k.san/2):k.san)+(l-1)*k.sn+num(c.asan)+num(of.san)*l),pe:k.pe+P+(l-1)*(k.pe+P)+num(c.ape)+(of.pe?Math.ceil(l/2):0)+(ap_?l*(ap_.af?2:1):0),lim:l+num(of.lim),def:d,sobre,esq:r.t?d+r.b:0,blo:f.t?f.b+(eTri(c,'Tropa de Choque')?V:0):0,dt:10+l+P+(temH(c,'Rituais Eficientes')?5:0),carga}}
 const T=(t,o=0)=>({t,o}),uid=()=>Math.random().toString(36).slice(2,9);
 const novoAgente=()=>({id:uid(),pc:1,nome:'Novo agente',kind:'civil',foto:'',classe:'Combatente',trilha:'',origem:'',nex:5,at:{AGI:2,FOR:2,INT:1,PRE:1,VIG:2},per:{},prot:0,apv:0,asan:0,ape:0,pv:22,san:12,pe:3,atk:[{n:'Pancada',p:'Luta',d:'1d3',m:20,x:2,r:1}],hab:[],rit:[],inv:[],ap:'',pers:'',hist:''});
 const novaCriatura=(k='vulto')=>({id:uid(),pc:0,nome:PECAS[k]?.n||'Criatura',kind:k,el:'Morte',vd:20,pvm:30,pv:30,def:14,at:{AGI:2,FOR:2,INT:0,PRE:1,VIG:2},per:{Luta:T(5),Vontade:T(0)},atk:[{n:'Garra',p:'Luta',d:'1d8+2',m:20,x:2,r:1}],hist:''});
@@ -52,11 +55,18 @@ const REGRAS=[
  ['Elementos','Sangue, Morte, Conhecimento e Energia. Sangue vence Conhecimento, Conhecimento vence Energia, Energia vence Morte e Morte vence Sangue. O Medo está acima de todos.'],
  ['Carga','Você carrega 5 espaços por ponto de Força, ou 2 com Força 0. Passou disso, fica sobrecarregado: -5 na Defesa e nas perícias com + e anda 3 m a menos.'],
  ['Flanquear','Se um aliado estiver do lado oposto do alvo, os dois rolam um dado a mais nos ataques corpo a corpo.'],
+ ['Cobertura','Móvel, parede ou alguém no caminho protege o alvo de tiros e rituais que vêm de longe: 5 a mais na Defesa. A mesa vê isso sozinha na hora do golpe.'],
+ ['Manobras','Agarrar, derrubar, empurrar e desarmar gastam a ação e são uma disputa de Luta com quem está ao lado. Enganar, investida, mirar e jogar-se no chão ficam no mesmo botão, que mostra só o que dá para fazer agora.'],
+ ['Granadas','Escolha o ponto no mapa e a mesa mostra quem está na área. Quem passa no teste de Reflexos sofre metade. Fumaça tapa a visão, fogo fica queimando no chão.'],
+ ['Condições','Aparecem na miniatura e embaixo do seu nome, e a mesa já desconta tudo nos testes, na Defesa e no passo. Toque nelas para ler o que fazem. Medo e cansaço se acumulam: quem fica abalado de novo passa a apavorado.'],
+ ['Subir de NEX','Só o mestre sobe o NEX, de um agente ou do grupo. Depois cada um escolhe o que ganhou: atributo, trilha, poderes, perícias e rituais.'],
+ ['Transcender','No lugar de um poder da classe, dá para pegar um poder paranormal. Em troca, você não ganha a sanidade daquele NEX.'],
  ['Dano massivo','Se um só golpe tirar metade dos seus PV totais e você continuar de pé, faça Fortitude DT 15, mais 2 para cada 10 de dano. Se falhar, cai com 0 PV.'],
  ['Resistência e vulnerabilidade','Resistência a dano desconta do que a criatura sofre daquele tipo. Vulnerabilidade dobra o dano.'],
  ['Presença perturbadora','Ao ver a criatura pela primeira vez na cena, faça Vontade. Se passar, sofre metade do dano mental. Agentes com NEX alto deixam de sentir as mais fracas.'],
  ['Interlúdio','Entre as cenas, cada agente faz até duas ações. Dormir recupera PV e PE iguais ao limite de PE por turno. Relaxar recupera o mesmo em sanidade. Lugar ruim rende metade, confortável rende o dobro e luxuoso rende o triplo.'],
- ['Investigação','O mestre abre a cena com um número de rodadas. Em cada uma, a pessoa procura pistas, ajuda alguém ou arrisca a própria sanidade para facilitar o teste.']];
+ ['Investigação','O mestre abre a cena com um número de rodadas. Em cada uma, a pessoa procura pistas, ajuda alguém ou arrisca a própria sanidade para facilitar o teste.'],
+ ['Quadro de investigação','Fica em Notas. Todo mundo prende notas, fotos, retratos e documentos. Puxe o alfinete de um papel até outro para ligar os dois com fio.']];
 
 /* ---------- bestiário: pontos de partida, para o mestre ajustar ---------- */
 const B=(id,nome,kind,el,vd,pv,def,at,per,atk,hist)=>({id:'b-'+id,pc:0,nome,kind,el,vd,pvm:pv,pv,def,at:Object.fromEntries(['AGI','FOR','INT','PRE','VIG'].map((a,i)=>[a,at[i]])),per:Object.fromEntries(Object.entries(per).map(([k,v])=>[k,T(v)])),atk,hist});

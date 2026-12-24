@@ -37,7 +37,7 @@ const IMG=(()=>{let b_;const mem=new Map(),abertas=new Map(),abre=()=>b_??=new P
   function abreI(id,r){const k=id||r;if(!abertas.has(k))abertas.set(k,(async()=>{const u=await url(id,r);if(!u)throw 0;const i=new Image;await new Promise((o,x)=>{i.onload=o;i.onerror=x;i.src=u});return i})().catch(()=>{abertas.delete(k);return null}));return abertas.get(k)}
   /* dentro do Claude os jogadores leem a imagem da conta do mestre: sobe uma vez e guarda o endereço em o.imr */
   const indo=new Set();async function sobe(o){if(window.SALA||rede!=='mestre'||!o?.im||o.imr||indo.has(o.im)||!window.claude?.use)return;const id=o.im;indo.add(id);try{const as=await claude.use('assets'),d=await bytes(id);if(!as||!d)return;const u=await as.upload(new Blob([d],{type:'image/jpeg'}));if(o.im===id){o.imr=u.id;save()}}catch(e){dizer('A imagem abriu aqui, mas não foi para os jogadores.',4000)}finally{indo.delete(id)}}
-  if(window.SALA&&SALA.modo!=='jogador')SALA.imagens=async id=>ok(id)&&(sc().im===id||(S.docs||[]).some(d=>d.im===id&&d.vis))?bytes(id):null;
+  if(window.SALA&&SALA.modo!=='jogador')SALA.imagens=async id=>ok(id)&&(sc().im===id||(S.docs||[]).some(d=>d.im===id&&d.vis)||(S.mural?.l||[]).some(o=>o.im===id))?bytes(id):null;
   return{poe,bytes,url,abre:abreI,sobe,guarda,ok}})();
 /* ao abrir a cena, garante a imagem dela carregada */
 let fundoDe='';function carregaFundo(){const c=sc(),k=c.im||c.imr||'';if(tipoDe(S.cena,c)!=='img'||!k){fundo=null;fundoDe='';return}IMG.sobe(c);if(fundoDe===k&&fundo)return;fundo=null;fundoDe=k;IMG.abre(c.im,c.imr).then(i=>{if(i&&fundoDe===k){fundo=i;delete base[S.cena];paredes();opcoes()}else if(!i&&fundoDe===k){fundoDe='';if(rede==='jogador')setTimeout(()=>{if(pronto&&!fundo)carregaFundo()},5000)}})}
