@@ -262,3 +262,4 @@ label{display:block;font-size:14px;color:var(--soft)}label>input,label>select,la
 .fimv.agr{background:#e9b949;color:#17130a}.fimv.agr:hover{background:#ffd062}.ppr{color:#ffe28a;overflow:hidden;text-overflow:ellipsis;max-width:min(420px,52vw)}
 .ppo{position:absolute;right:3px;bottom:20px;width:18px;height:18px;padding:2px;box-sizing:border-box;border-radius:50%;background:#ffe28a;fill:none;stroke:#17130a;stroke-width:3;stroke-linecap:round}
 .sm .eco:has(.ppr) .vzd{display:none}.sm .ppr{max-width:none;flex:1;min-width:0}.sm .eco:has(.ppr){max-width:calc(100vw - 24px)}
+.sm #stage:has(#conta:not([hidden],.min)) #nv,#stage.sm:has(#conta:not([hidden],.min)) #nv{visibility:hidden}.sm #stage:has(#conta.min:not([hidden])) #nv,#stage.sm:has(#conta.min:not([hidden])) #nv{top:230px}

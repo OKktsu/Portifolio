@@ -270,6 +270,8 @@ const acoes=c=>[...(c.atk||[]).map(a=>({...a,t:a.t||'atk',e:'#aeb3bb'})),...(c.r
 const vezNao=c=>!lutando(c)||naVez(c)||rede!=='jogador'?'':`Espere a sua vez. Agora é a vez de ${ch(S.order[S.turn])?.nome||'algo no escuro'}.`,padraoNao=c=>rede==='jogador'?padNao(c):'';
 function usar(i,so,sim){const c=ch(sel),u=tk(sel),a=acoes(c)[i];if(!u||!a||!meu(c))return;if(mira?.i===i&&!so){mira=null;dizer('');return barra()}mira=null;barra();const ja=vezNao(c)||padraoNao(c);if(!ja&&!sim&&rede!=='jogador'&&!S.solto&&naVez(c)&&a.t!=='mental'&&padNao(c))return dizer(`<div class="alv"><p><b>${esc(a.n)}</b>${esc(padNao(c).replace('Você',c.nome))}</p><button class="b r" data-mesmo="${i}" data-em="${esc(so||'')}">Usar mesmo assim</button><button class="b t" data-t="">Fechar</button></div>`);if(!ja&&vivo(u)&&!naoAge(c)&&!a.chao&&(a.vaz&&lutando(c)||semMao(c,a)||lutando(c)&&!empu(c,a)))return pedeMao(c,a,i,so);const no=naoPode(c,u,a)||ja;if(no)return dizer(esc(no),3200);if(a.ar)return miraArea(i,a,so);
   const V=sc().toks.filter(t=>((t._v??0)>.3||t===u)&&serve(c,a,t)&&(!so||t.c===so)).sort((p,q)=>distA(u,p)-distA(u,q)),r=num(a.r)||1;
+  /* sem ninguém à vista, tocar numa arma guardada serve para sacar */
+  if(!V.length&&c.pc&&!lutando(c)&&(a.vaz||!empu(c,a)))return pedeMao(c,a,i,so);
   if(!V.length)return dizer(a.t==='cura'?'Ninguém para curar por aqui.':c.pc?'Nenhuma criatura à vista. Aponte a lanterna para achar uma.':'Nenhum agente à vista.',3400);
   const L=V.map(t=>{const q=porQue(u,c,a,t);return{t,q,p:q?chega(u,c,a,t):null}}),ok=L.filter(l=>!l.q||l.p);if(so&&ok.length)return mira={a,i,ok:[so],p:Object.fromEntries(ok.map(l=>[so,l.p]))},alvo(so);
   const txt=({t,q})=>q==='parede'?'tem algo na frente':`está a ${m1(distA(u,t))}`,nao=L.filter(l=>l.q&&!l.p).slice(0,3);
@@ -352,5 +354,5 @@ let vT=0;function mover(dt){let sujo=false;for(const u of sc().toks){if(!u._w)co
   for(const k in sc().doors){const g=sc().doors[k],o=doorA[k]??0;if(o!==g){doorA[k]=calm?g:Math.max(0,Math.min(1,o+Math.sign(g-o)*dt*2.4));if((o<.5)!==(doorA[k]<.5)||doorA[k]===g){solidos();sujo=2}}}
   if(girou){sujo=sujo||1;girou=false}vT+=dt;if(sujo===2||sujo&&vT>.12){vT=0;ver()}}
 let girou=false;
-function porta(k){mut(()=>sc().doors[k]=sc().doors[k]?0:1);solidos();fala('porta',{p:k,v:sc().doors[k]});somPorta(k,sc().doors[k])}
+function porta(k){vigia(sc().toks,S.order[S.turn]);mut(()=>sc().doors[k]=sc().doors[k]?0:1);solidos();fala('porta',{p:k,v:sc().doors[k]});somPorta(k,sc().doors[k])}
 const perto=(gx,gy,max=.3)=>{const x=Math.floor(gx),y=Math.floor(gy),fx=gx-x,fy=gy-y,c=[[fx,`v,${x},${y}`],[1-fx,`v,${x+1},${y}`],[fy,`h,${x},${y}`],[1-fy,`h,${x},${y+1}`]].sort((a,b)=>a[0]-b[0])[0];return c[0]<max?c[1]:null};

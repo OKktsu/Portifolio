@@ -56,8 +56,8 @@ OPS.mao=({c:cid,k,n,l},de)=>{const c=ch(cid),u=tk(cid),a=c?.pc&&acoes(c).find(a=
 const dizCusto=(c,tp)=>!lutando(c)?'Fora do combate, é de graça.':tp==='livre'?'Não gasta nada.':custaMov(c)==='pad'?'Troca a sua ação padrão por isso.':custaMov(c)?'Gasta o movimento.':'O turno já foi todo usado.';
 /* a arma está guardada, descarregada, ou as mãos estão cheias: mostra o que dá para fazer */
 function pedeMao(c,a,i,so){const tp=custaSaque(c),q=vezNao(c),jg=rede==='jogador',falta=jg?tempoNao(c,tp):'',semR=jg?tempoNao(c,'mov'):'',L=maoDe(c),b=(k,n,t,s,l,v)=>`<button class="al" data-mao="${k}" data-mn_="${esc(n)}" ${l?'data-ml="1"':''} ${v?`data-mv="${i}" ${so?`data-mt="${esc(so)}"`:''}`:''}><span><b>${t}</b>${s}</span></button>`,f=q||falta;let h='';
-  const segue=tp==='livre'||!jg||custaMov(c)==='mov',depois=segue?'':' O ataque fica para o próximo turno.',larga=L.filter(n=>(c.atk||[]).some(w=>w.n===n&&!w.uni));
-  if(a.vaz)h=semR||q?'':b('recarregar',a.n,'Recarregar',dizCusto(c,'mov')+(custaMov(c)==='mov'||!jg?'':depois),0,custaMov(c)==='mov'||!jg);
+  const luta=lutando(c),cabeT=tp==='livre'||!jg||custaMov(c)==='mov',segue=luta&&cabeT,depois=cabeT||!luta?'':' O ataque fica para o próximo turno.',larga=L.filter(n=>(c.atk||[]).some(w=>w.n===n&&!w.uni));
+  if(a.vaz)h=semR||q?'':b('recarregar',a.n,'Recarregar',dizCusto(c,'mov')+(custaMov(c)==='mov'||!jg?'':depois),0,luta&&(custaMov(c)==='mov'||!jg));
   else if(a.rit)h=larga.map(n=>b('largar',n,'Largar '+esc(n),'Cai no chão. Não gasta nada.',0,1)).join('')+(f?'':L.map(n=>b('guardar',n,'Guardar '+esc(n),dizCusto(c,tp),0,segue)).join(''));
   else if(f)h='';else if(usaMaos(c)+maosA(a)<=2)h=b('sacar',a.n,'Sacar '+esc(a.n),dizCusto(c,tp)+depois,0,segue);
   else h=(L.length-larga.length+maosA(a)<=2?b('sacar',a.n,'Largar e sacar',`${esc(juntaN(larga))} ${larga.length>1?'caem':'cai'} no chão. ${dizCusto(c,tp)}${depois}`,1,segue):'')+L.map(n=>b('guardar',n,'Guardar '+esc(n),dizCusto(c,tp))).join('');

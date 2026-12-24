@@ -2,10 +2,10 @@
 /* Versão hospedada fora do Claude. O navegador do mestre é o servidor da mesa: cada jogador liga direto nele (WebRTC, via PeerJS),
    e o mestre manda para cada um só o que ele pode ver. Oferece a mesma interface que rede.js usa dentro do Claude. */
 (()=>{/* treino: a página é o jogador, e o mestre automático roda num quadro escondido dela, sem rede no meio (veja treino.js) */
-const ensaio=!!window.frameElement?.dataset.ensaio,treino=!ensaio&&location.hash==='#treino';if(treino)history.replaceState(null,'','#jogador=treino-aqui');
-const m=location.hash.match(/^#(mestre|jogador)=([\w-]{10,40})(?:\.([\w-]{16,60}))?$/),modo=m?.[1]||'',cod=m?.[2]||'',seg=m?.[3]||'',PRE='mesa-da-ordem-',opc=window.SALA_OPC||{};if(treino)history.replaceState(null,'','#treino');
+const ensaio=!!window.frameElement?.dataset.ensaio,tn=!ensaio&&location.hash.match(/^#treino(2?)$/),treino=!!tn;if(treino)history.replaceState(null,'','#jogador=treino-aqui');
+const m=location.hash.match(/^#(mestre|jogador)=([\w-]{10,40})(?:\.([\w-]{16,60}))?$/),modo=m?.[1]||'',cod=m?.[2]||'',seg=m?.[3]||'',PRE='mesa-da-ordem-',opc=window.SALA_OPC||{};if(treino)history.replaceState(null,'','#treino'+tn[1]);
 const b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),sorte=n=>b64(crypto.getRandomValues(new Uint8Array(n))),resumo=async s=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mesa:'+s)))).slice(0,16).replace(/^[-_]/,'a').replace(/[-_]$/,'z');
-const base=location.href.split('#')[0],SALA=window.SALA={cod,modo,mestreLink:seg?`${base}#mestre=${cod}.${seg}`:'',jogadorLink:cod?`${base}#jogador=${cod}`:'',aviso:'',treino,ensaio};
+const base=location.href.split('#')[0],SALA=window.SALA={cod,modo,mestreLink:seg?`${base}#mestre=${cod}.${seg}`:'',jogadorLink:cod?`${base}#jogador=${cod}`:'',aviso:'',treino,ensaio,sessao:tn?.[1]==='2'?2:1};
 if(ensaio){for(const k of ['','-base','-antes','-fotos','-img'])try{localStorage.removeItem('mesa-ordem-v1-'+cod+k)}catch(e){}window.AudioContext=window.webkitAudioContext=undefined;window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),50)}
 class Fio{constructor(){this.f={};this.open=false}on(k,f){(this.f[k]??=[]).push(f)}off(k,f){this.f[k]=(this.f[k]||[]).filter(g=>g!==f)}diz(k,v){for(const f of this.f[k]||[])f(v)}send(s){const o=this.o;setTimeout(()=>o.open&&o.diz('data',s),12)}close(){for(const c of [this,this.o])if(c?.open){c.open=false;setTimeout(()=>c.diz('close'),0)}}destroy(){}
   connect(){const a=new Fio,b=new Fio;a.o=b;b.o=a;const t=setInterval(()=>{if(!window.mestreLocal)return;clearInterval(t);a.open=b.open=true;window.mestreLocal.diz('connection',b);a.diz('open')},100);return a}}

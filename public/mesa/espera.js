@@ -39,8 +39,10 @@ let quietoI=0;setInterval(()=>{const t=S.int;if(!t||rede==='jogador')return quie
 
 /* ---------- a mesa vigia: alguém andou e apareceu, ou chegou ao lado de quem estava preparado ---------- */
 let vig=null;
-function vigia(u){const k=ch(u.c);if(rede==='jogador'||!S.prep||S.int||!S.order.length||vig?.u===u.c&&!vig.q)return;const ls=luzes(0,1),H=Object.keys(S.prep).filter(i=>{const p=S.prep[i],h=tk(i),c=ch(i);return p.g!=='livre'&&i!==u.c&&h&&c&&S.order.includes(i)&&!naVez(c)&&!!c.pc!==!!k.pc&&!(p.g==='ve'?veem(h,u,ls):aoLado(h,u))});if(!H.length)return;
-  const v=vig={u:u.c,q:0};v.p=(async()=>{/* os passos só começam depois desta chamada */await espera(30);for(let n=0;n<250&&u._w;n++)await espera(60);for(const i of H){const c=ch(i),h=tk(i),p=prepDe(c);if(!p||!c||!h||!vivo(h)||naoAge(c)||S.int||tk(u.c)!==u||!vivo(u)||!S.order.length||!(p.g==='ve'?veem(h,u,luzes(0,1)):aoLado(h,u)))continue;
+const espreita=(us,ls=luzes(0,1))=>us.flatMap(u=>{const k=ch(u.c);return!k||!vivo(u)?[]:Object.keys(S.prep||{}).filter(i=>{const p=S.prep[i],h=tk(i),c=ch(i);return p.g!=='livre'&&i!==u.c&&h&&c&&S.order.includes(i)&&!naVez(c)&&!!c.pc!==!!k.pc&&!(p.g==='ve'?veem(h,u,ls):aoLado(h,u))}).map(i=>[i,u])});
+/* chame antes de o passo ou a porta mudar o que se vê; dono é quem fica esperando a resposta */
+function vigia(us,dono_){us=[].concat(us);dono_??=us[0]?.c;if(rede==='jogador'||!S.prep||S.int||!S.order.length||vig?.u===dono_&&!vig.q)return;const H=espreita(us);if(!H.length)return;
+  const v=vig={u:dono_,q:0};v.p=(async()=>{/* os passos só começam depois desta chamada */await espera(30);for(let n=0;n<250&&us.some(u=>u._w);n++)await espera(60);for(const [i,u] of H){const c=ch(i),h=tk(i),p=prepDe(c),k=ch(u.c);if(!p||!c||!k||!h||!vivo(h)||naoAge(c)||S.int||tk(u.c)!==u||!vivo(u)||!S.order.length||!(p.g==='ve'?veem(h,u,luzes(0,1)):aoLado(h,u)))continue;
       v.q=1;while(ocupado())await espera(60);const r=await pergunta(c,{t:'esc',cara:idCara(k),tit:p.g==='ve'?`${k.nome} apareceu`:`${k.nome} chegou ao seu lado`,sub:`${c.nome} preparou ${nomeP(p)}.`,bs:[{k:'sim',i:'olhar',n:'Agir agora',d:p.n||(p.k==='mov'?'Um movimento':'Uma ação')},{k:'nada',n:'Ainda não',d:'Continua preparado'}]});
       if(r.v==='sim'){await dispara(i,u.c);while(S.int)await espera(80)}}})().catch(e=>console.error(e)).finally(()=>{if(vig===v)vig=null})}
 
