@@ -54,7 +54,7 @@ let som=AUD.vol.on!==0;addEventListener('pointerdown',AUD.acorda,true);addEventL
 
 /* dado batendo na mesa: v é a força da batida */
 let tocT=0;function toc(v){if(v<.05)return;const n=performance.now();if(n-tocT<14)return;tocT=n;AUD.toca('dado',{v:Math.min(1,.3+v)})}
-const lugarSom=()=>sc().som??(S.cena==='clinica'?'abandono':'nada');
+const lugarSom=()=>sc().som??(tipoDe(S.cena,sc())==='clinica'?'abandono':'nada');
 /* som que todos na mesa ouvem, se enxergam de quem ele vem */
 function sonoro(n,u,o={}){AUD.toca(n,{...o,u});if(u&&!secreta()&&(ch(u.c)?.pc||vistoJ(u)))fala('som',{n,c:u.c,d:o.d||0,v:o.v??1})}
 /* a voz de cada um */
