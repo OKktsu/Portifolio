@@ -268,6 +268,7 @@ $('.tec dl').innerHTML = [
   ['Frontend', 'Interfaces de produto e aplicações web.', 'Angular 14+|TypeScript|React|JavaScript|HTML e CSS|Tailwind CSS|Bootstrap'],
   ['Backend e tempo real', 'APIs, eventos em tempo real e processamento assíncrono.', '.NET|C#|SignalR|Node.js|Python|Fastify|Express|APIs REST|RabbitMQ|BullMQ'],
   ['Dados', 'Consultas, persistência e regras de negócio.', 'SQL Server|PostgreSQL|MongoDB|Redis|Prisma'],
+  ['IA no desenvolvimento', 'Para construir, testar e revisar software.', 'Agentes de IA|Modelos abertos|PyTorch'],
   ['Qualidade e entrega', 'Do teste automatizado à entrega.', 'Vitest|Testes de integração|GitHub Actions|Docker|Azure DevOps|Git e GitFlow'],
   ['Práticas', 'Organização de código e do trabalho em equipe.', 'Clean Code|SOLID|Scrum|Kanban'],
 ].map(([a, b, c]) => `<div><dt>${a}<span>${b}</span></dt><dd>${c.split('|').map(s => `<span${core.includes(s) ? ' class="on"' : ''}>${s}</span>`).join('')}</dd></div>`).join('');
