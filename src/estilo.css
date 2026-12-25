@@ -87,12 +87,11 @@ article{isolation:isolate;position:absolute;inset:0;display:flex;flex-direction:
 
 /* trajetória */
 .estreita{display:none}
-#sobre .big,#ia .big{padding-block:clamp(84px,14vh,130px) clamp(26px,4vh,44px)}
+#sobre .big{padding-block:clamp(84px,14vh,130px) clamp(26px,4vh,44px)}
 .lead{display:flex;flex-wrap:wrap;gap:20px 60px;justify-content:space-between;align-items:end;padding-bottom:clamp(36px,6vh,64px)}
 .lead p{font-size:clamp(18px,1.5vw,22px);line-height:1.45;max-width:34em;flex:1 1 20em}
 .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,80px);font-size:17px;line-height:1.55}
 .steps li{padding-block:26px 34px;border-top:2px solid}
-#ia .steps{padding-bottom:clamp(60px,11vh,110px)}#ia .acts{margin-top:20px}
 .steps li>p{max-width:60ch;margin-top:12px}
 .agora{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px clamp(28px,4vw,64px)}.agora>p{margin-top:0!important}
 .when{font-weight:600;font-size:16px}
