@@ -51,7 +51,7 @@ export default [
     ],
     mais: ['Dados isolados por empresa', 'Preço guardado em cada reserva, mesmo que o serviço mude depois', 'Entrada por e-mail ou Google'],
     decisao: ['Quem recusa o conflito é o banco', 'Se duas pessoas reservam o mesmo horário ao mesmo tempo, conferir na API não basta. Uma regra de exclusão no PostgreSQL impede que dois intervalos do mesmo profissional se cruzem. A segunda reserva é recusada, mesmo que chegue no mesmo instante.'],
-    usei: [['Interface', 'React, TypeScript e Vite', 'Agenda por dia e por semana.'], ['API', 'Fastify e TypeScript', 'Regras de horário, equipe e permissão.'], ['Dados', 'PostgreSQL e Prisma', 'Com a regra que impede sobreposição.'], ['Lembretes', 'Redis e BullMQ', 'Fila com novas tentativas quando o envio falha.'], ['Testes', 'Vitest', 'Integração com PostgreSQL e Redis reais.'], ['Entrega', 'GitHub Actions', 'Confere o código a cada mudança.']],
+    usei: [['Interface', 'React, TypeScript e Vite', 'Agenda por dia e por semana.'], ['API', 'Node.js, Fastify e TypeScript', 'Regras de horário, equipe e permissão.'], ['Dados', 'PostgreSQL e Prisma', 'Com a regra que impede sobreposição.'], ['Lembretes', 'Redis e BullMQ', 'Fila com novas tentativas quando o envio falha.'], ['Testes', 'Vitest', 'Integração com PostgreSQL e Redis reais.'], ['Entrega', 'GitHub Actions', 'Confere o código a cada mudança.']],
   },
   {
     slug: 'menubuilder', nome: 'MenuBuilder', linha: 'MENUBUILDER', tom: 'violet', tipo: 'Produto full stack',
